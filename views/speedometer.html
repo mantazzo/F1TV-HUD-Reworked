@@ -8,6 +8,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="/utils/driver-utils.js"></script>
 </head>
@@ -44,8 +45,8 @@
         <div id="spd-gear" class="spd-text spd-gear">N</div>
     </div>
     <script>
-        const socket = io();
-        socket.emit('identify', 'Speedometer');
+        const socket = io({ auth: { packets: [1, 6, 7, 16] } }); // only these packets are sent here: Session, Car Telemetry, Car Status, Car Telemetry 2 (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Speedometer')); // on every connect, so reconnects are named too
 
         // ── Designs ────────────────────────────────────────────────────────
         // Gauge angles are canvas angles in degrees (0 = 3 o'clock, clockwise positive),

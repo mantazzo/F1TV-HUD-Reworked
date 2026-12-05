@@ -9,6 +9,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/textfit@2.4.0/textFit.min.js"></script>
     <script src="/utils/driver-utils.js"></script>
@@ -186,8 +187,8 @@
     </div>
 
     <script>
-        const socket = io();
-        socket.emit('identify', 'Car Damage');
+        const socket = io({ auth: { packets: [1, 4, 6, 7, 10] } }); // only these packets are sent here: Session, Participants, Car Telemetry, Car Status, Car Damage (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Car Damage')); // on every connect, so reconnects are named too
 
         const overlayContainer = document.querySelector('.overlay-container');
 

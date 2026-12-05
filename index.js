@@ -360,6 +360,45 @@ function loadLiteManifest() {
 
 const liteManifest = loadLiteManifest();
 
+// Performance mode: --perf (or F1TV_PERF=1) starts perf-monitor.js
+const PERF_MODE = process.argv.includes('--perf') || process.env.F1TV_PERF === '1';
+
+// Plain-language meaning of socket.io's disconnect reasons, shown next to the reason itself
+const DISCONNECT_HINTS = {
+    'ping timeout': 'the page stopped answering; it was overloaded, frozen or paused',
+    'transport close': 'the page closed the connection: closed or refreshed, or it gave up on a backed-up connection (heartbeat stuck behind unread data)',
+    'transport error': 'the connection failed',
+    'client namespace disconnect': 'the page closed the connection itself',
+    'server shutting down': 'the server is stopping'
+};
+
+// Packet subscriptions: a page lists the packet IDs it uses when it connects,
+//   io({ auth: { packets: [1, 2, 4] } })
+// and then only gets those f1_data packets (one socket.io room per packet ID). The list is
+// part of the connection handshake, so it's sent again by itself on every reconnect.
+// A page that lists nothing (debug pages, older custom overlays) still gets every packet.
+// Sending every packet to every page was too much for the browser at 60 Hz: with all
+// overlays open, the overlays fell behind and kept disconnecting.
+const ALL_PACKETS_ROOM = 'packets:all';
+const packetRoom = (packetId) => `packet:${packetId}`;
+
+function subscribeToPackets(socket) {
+    const packets = socket.handshake.auth && socket.handshake.auth.packets;
+    if (!Array.isArray(packets)) {
+        socket.join(ALL_PACKETS_ROOM);
+        return;
+    }
+    for (const id of packets) {
+        if (Number.isInteger(id) && id >= 0 && id <= 255) socket.join(packetRoom(id));
+    }
+}
+
+function formatDuration(ms) {
+    const s = Math.floor(ms / 1000);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return h ? `${h}h ${m}m ${sec}s` : m ? `${m}m ${sec}s` : `${sec}s`;
+}
+
 // Prompt for port
 // Recursively prompts for IP + port for each requested redirect
 function collectForwardAddresses(total, collected, callback) {
@@ -403,14 +442,26 @@ function startServer(portNumber, forwardAddresses) {
     }
     const client = new F1TelemetryClient(clientOptions);
 
+    // Performance mode (--perf): periodic per-overlay load/backlog report, see perf-monitor.js
+    if (PERF_MODE) require('./perf-monitor').start(io, __dirname);
+
+    // Desktop Mode window controls (rescaling, reposition mode) for public/utils/overlay-scale.js.
+    // A namespace of its own, so those sockets share the overlay's connection (socket.io
+    // multiplexes namespaces) and never get telemetry. Only the server sends here.
+    const desktopControls = io.of('/desktop');
+
     // Handle Socket.IO connections
     io.on('connection', (socket) => {
         let overlayName = 'Unknown';
-        
-        // Handle overlay identification
+        const connectedAt = Date.now();
+
+        // Telemetry packets this page wants, see subscribeToPackets()
+        subscribeToPackets(socket);
+
+        // Handle overlay identification (pages send it on every connect, reconnects included)
         socket.on('identify', (name) => {
             overlayName = name;
-            console.log(`Overlay connected: ${overlayName}`);
+            console.log(`[${new Date().toLocaleTimeString()}] Overlay connected: ${overlayName}`);
         });
         
         // Send constants to client
@@ -458,7 +509,7 @@ function startServer(portNumber, forwardAddresses) {
         // Desktop (Tauri) overlay rescaling — ephemeral, not persisted to OverlayConfig.json
         socket.on('set_scale', (data) => {
             if (data && data.overlay && typeof data.scale === 'number') {
-                io.emit('set_scale', data);
+                desktopControls.emit('set_scale', data);
             }
         });
 
@@ -466,12 +517,14 @@ function startServer(portNumber, forwardAddresses) {
         // that are otherwise invisible until a game event triggers them. Ephemeral.
         socket.on('set_reposition_mode', (data) => {
             if (data && data.overlay && typeof data.active === 'boolean') {
-                io.emit('set_reposition_mode', data);
+                desktopControls.emit('set_reposition_mode', data);
             }
         });
 
-        socket.on('disconnect', () => {
-            console.log(`Overlay disconnected: ${overlayName}`);
+        socket.on('disconnect', (reason) => {
+            const time = new Date().toLocaleTimeString();
+            const hint = DISCONNECT_HINTS[reason] ? ` - ${DISCONNECT_HINTS[reason]}` : '';
+            console.log(`[${time}] Overlay disconnected: ${overlayName} (${reason}${hint}; was connected for ${formatDuration(Date.now() - connectedAt)})`);
         });
         
         // Handle server shutdown request
@@ -500,96 +553,105 @@ function startServer(portNumber, forwardAddresses) {
         return obj;
     }
 
+    // Send a parsed packet to the pages subscribed to its ID (and to pages that take everything).
+    // Skips the conversion entirely when nobody wants this packet type.
+    const rooms = io.of('/').adapter.rooms;
+    function broadcastPacket(data) {
+        const room = packetRoom(data.m_header.m_packetId);
+        if (!rooms.has(room) && !rooms.has(ALL_PACKETS_ROOM)) return;
+        io.to([room, ALL_PACKETS_ROOM]).emit('f1_data', convertBigInt(data));
+    }
+
     // Listen for Motion packets (ID 0)
     // Uncomment later if necessary - might be useful if you want to display G-forces, for example
     /* client.on(PACKETS.motion, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     }); */
 
     // Listen for Session packets (ID 1)
     client.on(PACKETS.session, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Lap Data packets (ID 2)
     client.on(PACKETS.lapData, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Event packets (ID 3)
     client.on(PACKETS.event, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Participants packets (ID 4)
     client.on(PACKETS.participants, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Car Setups packets (ID 5)
     // Uncomment later if necessary (if you want to display car setup information, or use it for some calculations related to the car performance or something like that)
     /* client.on(PACKETS.carSetups, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     }); */
 
     // Listen for Car Telemetry packets (ID 6)
     client.on(PACKETS.carTelemetry, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Car Status packets (ID 7)
     client.on(PACKETS.carStatus, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Final Classification packets (ID 8)
     // Uncomment later if necessary (if you need it for final classification table or something similar, or perhaps if you're just testing the packet for development purposes)
     /* client.on(PACKETS.finalClassification, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     }); */
 
     // Listen for Lobby Info packets (ID 9)
     client.on(PACKETS.lobbyInfo, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Car Damage packets (ID 10)
     client.on(PACKETS.carDamage, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Session History packets (ID 11)
     client.on(PACKETS.sessionHistory, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Tyre Sets packets (ID 12)
     // Uncomment later if necessary (for example, you have an overlay to display the information about the tyre sets available, remaining or being used by each driver)
     /* client.on(PACKETS.tyreSets, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     }); */
 
     // Listen for Motion Ex packets (ID 13)
     // Uncomment later if necessary (if you have any use to display all of these extra motion parameters)
     /* client.on(PACKETS.motionEx, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     }); */
 
     // Listen for Time Trial packets (ID 14)
     client.on(PACKETS.timeTrial, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Listen for Lap Position packets (ID 15)
     // Uncomment later if necessary (might be useful for something like a session history, displaying driver positions for each lap)
     /* client.on(PACKETS.lapPositions, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     }); */
 
     // Listen for Car Telemetry 2 packets (ID 16)
     // 2026 Season Pack only — carries per-car Active Aero / Overtake Mode state
     client.on(PACKETS.carTelemetry2, (data) => {
-        io.emit('f1_data', convertBigInt(data));
+        broadcastPacket(data);
     });
 
     // Error handling

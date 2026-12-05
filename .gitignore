@@ -10,3 +10,5 @@ views/custom/*
 public/data/CustomOverlayConfig.json
 # Lite package build output (npm run build:lite)
 dist/
+# Performance mode logs (--perf)
+logs/

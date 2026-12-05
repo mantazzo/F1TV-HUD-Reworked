@@ -8,6 +8,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="/utils/driver-utils.js"></script>
 </head>
@@ -52,8 +53,8 @@
     </div>
     
     <script>
-        const socket = io();
-        socket.emit('identify', 'Pit Window');
+        const socket = io({ auth: { packets: [1, 2, 7] } }); // only these packets are sent here: Session, Lap Data, Car Status (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Pit Window')); // on every connect, so reconnects are named too
         
         const overlayContainer = document.querySelector('.overlay-container');
         const compoundOval = document.querySelector('.compound-oval');

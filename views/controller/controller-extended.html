@@ -7,6 +7,7 @@
     <title>F1 HUD Controller</title>
     <link rel="stylesheet" href="/styles-controller.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/driver-utils.js"></script>
     <script src="/utils/help-tips.js"></script>
 </head>
@@ -948,8 +949,8 @@
     </div>
 
     <script>
-        const socket = io();
-        socket.emit('identify', 'Controller');
+        const socket = io({ auth: { packets: [1] } }); // only these packets are sent here: Session (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Controller')); // on every connect, so reconnects are named too
         
         const overlayGrid = document.getElementById('overlay-grid');
         const connectionStatus = document.getElementById('connection-status');

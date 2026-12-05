@@ -122,6 +122,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="/utils/driver-utils.js"></script>
     <script src="/utils/custom-overlay.js"></script>
@@ -180,8 +181,8 @@
          * data.m_header.m_packetId to tell packets apart, and index per-car arrays with the
          * "active driver" index (the player, or the spectated car while spectating).
          */
-        const socket = io();
-        socket.emit('identify', 'Custom: Telemetry Example');
+        const socket = io({ auth: { packets: [1, 2, 4, 6, 7, 16] } }); // only these packets are sent here: Session, Lap Data, Participants, Car Telemetry, Car Status, Car Telemetry 2 (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Custom: Telemetry Example')); // on every connect, so reconnects are named too
 
         const $ = (id) => document.getElementById(id);
         const panel = document.querySelector('.panel');

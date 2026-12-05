@@ -8,6 +8,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/textfit@2.4.0/textFit.min.js"></script>
     <script src="/utils/driver-utils.js"></script>
@@ -29,8 +30,8 @@
     </div>
     
     <script>
-        const socket = io();
-        socket.emit('identify', 'Session Info');
+        const socket = io({ auth: { packets: [1, 3, 4] } }); // only these packets are sent here: Session, Event, Participants (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Session Info')); // on every connect, so reconnects are named too
         
         // DOM elements
         const sessionInfoContainer = document.querySelector('.session-info-container');

@@ -64,8 +64,10 @@ Settings are saved in `public/data/CustomOverlayConfig.json` (not tracked by git
 
 ```html
 <script src="/socket.io/socket.io.js"></script>
+<script src="/utils/perf-probe.js"></script>
 <script>
-    const socket = io();
+    // List the packet IDs the overlay uses (table below): only those are sent to it
+    const socket = io({ auth: { packets: [6] } });
     socket.on('f1_data', (data) => {
         if (data.m_header.m_packetId === 6) { // Car Telemetry
             const car = data.m_carTelemetryData[data.m_header.m_playerCarIndex];
@@ -93,6 +95,8 @@ Each UDP packet arrives as its own `f1_data` event, and its field names match th
 
 Motion, Car Setups, Final Classification, Tyre Sets, Motion Ex and Lap Positions are **not** forwarded. They're commented out in `index.js`.
 
+**Only ask for the packets you use.** `io({ auth: { packets: [...] } })` tells the server which packet IDs to send. With plain `io()` the overlay gets every packet above, which is several MB per second at the game's 60 Hz. That works, but with many overlays open it adds up: the browser falls behind and overlays start lagging or disconnecting. Leave out packets you don't read, and remember to add a packet's ID when you start using it.
+
 The server also sends these once, when the page connects: `drivers_data` (AI driver names), `event_codes`, `weather_data` and `infringements_data`.
 
 ## Shared helpers
@@ -104,6 +108,7 @@ The overlay can load anything from `public/` by absolute path:
 - `/utils/driver-utils.js`: `DriverUtils.getActiveDriverIndex(...)`, which follows the spectated car in multiplayer. It also has driver name lookups (`getDriverLastName`, `getDriverAbbreviation`, ...) and `loadDriverData(formulaType)`.
 - `/utils/preload.js`: `AssetPreloader.preloadAll()` preloads CSS images and fonts, so hidden elements don't pop in later.
 - `/styles-tauri-overlay.css` + `/utils/overlay-scale.js`: transparent background, plus Desktop Mode scaling and dragging support.
+- `/utils/perf-probe.js`: load it right after `/socket.io/socket.io.js`. When the server runs with `--perf`, it reports the overlay's load and lag in the performance log; otherwise it does nothing.
 - Images under `/images/...`
 
 ## Notes

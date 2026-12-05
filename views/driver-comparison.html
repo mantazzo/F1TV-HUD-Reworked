@@ -8,6 +8,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/textfit@2.4.0/textFit.min.js"></script>
     <script src="/utils/driver-utils.js"></script>
@@ -192,8 +193,8 @@
     </div><!-- /.dc-frame -->
 
     <script>
-        const socket = io();
-        socket.emit('identify', 'Driver Comparison');
+        const socket = io({ auth: { packets: [1, 2, 4, 6, 7, 11, 16] } }); // only these packets are sent here: Session, Lap Data, Participants, Car Telemetry, Car Status, Session History, Car Telemetry 2 (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Driver Comparison')); // on every connect, so reconnects are named too
 
         const NUM_CARS = 24;                       // UDP capacity (2026 format); older formats send 22
         const RACE_TYPES = new Set([15, 16, 17]);  // SimHub: m_sessionType > 12 - meant for races only

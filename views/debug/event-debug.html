@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/fonts.css">
     <link rel="stylesheet" href="/styles-event-debug.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
 </head>
 <body>
     <div class="debug-container">
@@ -138,7 +139,7 @@
         }
         
         // Identify to server
-        socket.emit('identify', 'Event Debug');
+        socket.on('connect', () => socket.emit('identify', 'Event Debug')); // on every connect, so reconnects are named too
         
         console.log('[EventDebug] Debug overlay loaded');
     </script>

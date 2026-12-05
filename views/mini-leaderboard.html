@@ -10,6 +10,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/textfit@2.4.0/textFit.min.js"></script>
     <script src="/utils/driver-utils.js"></script>
@@ -63,8 +64,8 @@
     </div>
 
     <script>
-        const socket = io();
-        socket.emit('identify', 'Mini Leaderboard');
+        const socket = io({ auth: { packets: [1, 2, 4] } }); // only these packets are sent here: Session, Lap Data, Participants (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Mini Leaderboard')); // on every connect, so reconnects are named too
         
         // Element references
         const overlayContainer = document.querySelector('.overlay-container');

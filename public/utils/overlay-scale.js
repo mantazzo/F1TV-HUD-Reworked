@@ -23,8 +23,8 @@
  * window opens — see styles-tauri-overlay.css for the placeholder border it shows.
  *
  * Live changes while the window is already open (scale, reposition mode) arrive
- * over a dedicated socket.io connection, kept separate from each overlay's own
- * telemetry socket. Nothing here is persisted to disk.
+ * on the '/desktop' socket.io namespace, which shares the overlay's own connection
+ * but carries no telemetry. Nothing here is persisted to disk.
  */
 (function () {
     // Custom overlays (views/custom/) become "custom/<name>", whichever URL form opened them:
@@ -68,8 +68,10 @@
         }
 
         if (window.io) {
-            const scaleSocket = window.io();
-            scaleSocket.emit('identify', `${overlayId} (Controls for Desktop Mode)`);
+            // The '/desktop' namespace shares the overlay's own connection (socket.io multiplexes
+            // namespaces on one connection) and carries no telemetry. Plain io() here would open
+            // a second connection that receives every telemetry packet again.
+            const scaleSocket = window.io('/desktop');
             scaleSocket.on('set_scale', (data) => {
                 if (data && data.overlay === overlayId) {
                     applyScale(data.scale);

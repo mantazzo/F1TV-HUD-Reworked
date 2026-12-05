@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/fonts.css">
     <link rel="stylesheet" href="/styles-event-debug.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <style>
         .section-card {
             background: rgba(255, 255, 255, 0.03);
@@ -311,7 +312,7 @@
 
     <script>
         const socket = io();
-        socket.emit('identify', 'Car Telemetry 2 Debug');
+        socket.on('connect', () => socket.emit('identify', 'Car Telemetry 2 Debug')); // on every connect, so reconnects are named too
 
         // --- Helpers ----------------------------------------------------------
 

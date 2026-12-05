@@ -70,6 +70,7 @@
         }
     </style>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
 </head>
 <body>
     <div class="debug-container">
@@ -111,7 +112,7 @@
     
     <script>
         const socket = io();
-        socket.emit('identify', 'Position Debug');
+        socket.on('connect', () => socket.emit('identify', 'Position Debug')); // on every connect, so reconnects are named too
         
         let trackLength = 0;
         let trackId = -1;

@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/fonts.css">
     <link rel="stylesheet" href="/styles-event-debug.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <style>
         /* ── Card / section layout ─────────────────────────────────────────── */
         .section-card {
@@ -394,7 +395,7 @@
 
     <script>
         const socket = io();
-        socket.emit('identify', 'Car Damage Debug');
+        socket.on('connect', () => socket.emit('identify', 'Car Damage Debug')); // on every connect, so reconnects are named too
 
         // ── Tyre array order: RL=0, RR=1, FL=2, FR=3 ─────────────────────────
         const TYRE_LABELS = ['RL', 'RR', 'FL', 'FR'];

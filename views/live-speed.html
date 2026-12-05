@@ -10,6 +10,7 @@
     <script src="/utils/preload.js"></script>
     <script>AssetPreloader.preloadAll();</script>
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <script src="/utils/overlay-scale.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/textfit@2.4.0/textFit.min.js"></script>
     <script src="/utils/driver-utils.js"></script>
@@ -50,8 +51,8 @@
     </div>
 
     <script>
-        const socket = io();
-        socket.emit('identify', 'Live Speed');
+        const socket = io({ auth: { packets: [1, 4, 6, 16] } }); // only these packets are sent here: Session, Participants, Car Telemetry, Car Telemetry 2 (see subscribeToPackets() in index.js)
+        socket.on('connect', () => socket.emit('identify', 'Live Speed')); // on every connect, so reconnects are named too
         
         // Element references
         const kmhValue = document.querySelector('.kmh-value');

@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/fonts.css">
     <link rel="stylesheet" href="/styles-event-debug.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <style>
         .section-card {
             background: rgba(255, 255, 255, 0.03);
@@ -480,7 +481,7 @@
 
     <script>
         const socket = io();
-        socket.emit('identify', 'Car Telemetry Debug');
+        socket.on('connect', () => socket.emit('identify', 'Car Telemetry Debug')); // on every connect, so reconnects are named too
 
         // Tyre array index order from the parser: [0]=RL, [1]=RR, [2]=FL, [3]=FR
         const TYRE_RL = 0, TYRE_RR = 1, TYRE_FL = 2, TYRE_FR = 3;

@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/fonts.css">
     <link rel="stylesheet" href="/styles-event-debug.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <style>
         .header-table {
             width: 100%;
@@ -186,7 +187,7 @@
 
     <script>
         const socket = io();
-        socket.emit('identify', 'Header Debug');
+        socket.on('connect', () => socket.emit('identify', 'Header Debug')); // on every connect, so reconnects are named too
 
         // --- Header field definitions (ordered as in spec) ---
         const HEADER_FIELDS = [

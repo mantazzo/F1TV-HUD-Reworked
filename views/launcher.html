@@ -4,6 +4,7 @@
     <title>F1TV HUD — Launcher</title>
     <link rel="stylesheet" href="/styles-launcher.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
 </head>
 <body>
     <div class="launcher-container">
@@ -755,7 +756,7 @@
             await getCurrentWebviewWindow().close();
         });
 
-        const socket = io();
+        const socket = io({ auth: { packets: [] } }); // no telemetry packets needed here (see subscribeToPackets() in index.js)
         socket.on('connect', () => {
             socket.emit('identify', 'Desktop Mode Launcher');
             document.getElementById('status-dot').classList.add('connected');

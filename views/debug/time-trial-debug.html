@@ -5,6 +5,7 @@
     <link rel="stylesheet" href="/fonts.css">
     <link rel="stylesheet" href="/styles-event-debug.css">
     <script src="/socket.io/socket.io.js"></script>
+    <script src="/utils/perf-probe.js"></script>
     <style>
         .tt-grid {
             display: grid;
@@ -293,7 +294,7 @@
 
     <script>
         const socket = io();
-        socket.emit('identify', 'Time Trial Debug');
+        socket.on('connect', () => socket.emit('identify', 'Time Trial Debug')); // on every connect, so reconnects are named too
 
         // --- Team data (loaded from DefaultTeams.json) ----------------------
         let teamData = {};

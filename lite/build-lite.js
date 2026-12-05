@@ -48,7 +48,7 @@ const OVERLAY_HELP_IMAGES = {
 // or a "prefix*" entry for every tracked file whose path starts with that prefix
 const INCLUDE = [
     // Server + scripts
-    'index.js', 'LICENSE', 'ASSETS_LICENSE.md',
+    'index.js', 'perf-monitor.js', 'LICENSE', 'ASSETS_LICENSE.md',
     'install.ps1', 'install.bat', 'run.ps1', 'run.bat',
     'package-lock.json', 'vendor/f1-udp-parser',
     // Launcher, Controller, custom overlay support

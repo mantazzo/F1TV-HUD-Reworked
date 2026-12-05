@@ -22,4 +22,5 @@ if (-not (Test-Path $NodeExe)) {
 $env:PATH = "$RUNTIME_DIR;$env:PATH"
 
 # ── Start the application ────────────────────────────────────────────────────
-& $NodeExe (Join-Path $PSScriptRoot "index.js")
+# Extra arguments are passed on to the server, e.g. "run.bat --perf" for performance mode
+& $NodeExe (Join-Path $PSScriptRoot "index.js") @args
