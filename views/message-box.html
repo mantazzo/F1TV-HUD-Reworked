@@ -292,8 +292,15 @@
             
             // Handle Event packets (packet ID 3)
             if (packetId === 3) {
+                // Skip events sent outside a session (sessionUID 0). When joining MP mid-session the
+                // game sends them from the lobby/loading screen, including a replay of the race's
+                // penalty history, before any Participants packet arrives, so they'd show as "CAR 0"
+                // or with names from the previous lobby. Session start/end also sends a few
+                // duplicates with uid 0. BigInt UIDs arrive as strings after the server's conversion.
+                if (String(data.m_header.m_sessionUID) === '0') return;
+
                 const eventCode = data.m_eventStringCode;
-                
+
                 // Handle DRS Enabled event
                 if (eventCode === eventCodes.DRSEnabled) {
                     queueMessage('message', {
