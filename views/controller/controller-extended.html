@@ -31,17 +31,375 @@
             <button class="mfd-button" id="lite-copy-btn">Copy Link</button>
         </div>
 
-        <div class="controller-sections">
-        <section class="overlay-section">
-            <h2>
-                Overlay Visibility
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Overlay Visibility">?</button>
-                <span class="help-card" hidden>Shows or hides each overlay everywhere it's in use, both in OBS browser sources and Desktop Mode windows. Hiding an overlay doesn't close its Desktop Mode window; the window just goes empty. This setting is saved, so a hidden overlay stays hidden after a restart. <span id="auto-overlays-help">Lap Timer, Pit Timer, Fastest Lap and Message Box aren't listed here: they show up by themselves when there's something to show (Lap Timer's visibility is set in its own section). Driver Comparison is turned on and off in its own section.</span></span>
-            </h2>
-            <div class="overlay-grid" id="overlay-grid">
-                <!-- Overlay buttons will be generated here -->
+        <nav class="page-tabs" id="page-tabs">
+            <button type="button" class="page-tab" data-page="live">Live</button>
+            <button type="button" class="page-tab" data-page="settings">Settings</button>
+        </nav>
+
+        <!-- Live page: everything used during a session (visibility + the quick controls) -->
+        <div class="controller-page" id="page-live" data-page="live">
+            <!-- One card per overlay with quick controls (ON/OFF button in its title, added by
+                 renderLive), plus one grid card with the ON/OFF buttons of every other overlay.
+                 The cards flow into as many columns as fit: 1 on a phone, 2+ in landscape. -->
+            <div class="live-groups" id="live-groups">
+                <div class="live-group live-group--overlays" id="overlay-visibility-section">
+                    <h3 class="live-group-title">
+                        <span class="live-group-icon">📺</span><span class="live-group-name">Other Overlays</span>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Other Overlays">?</button>
+                        <span class="help-card" hidden>Shows or hides each overlay everywhere it's in use, both in OBS browser sources and Desktop Mode windows. Hiding an overlay doesn't close its Desktop Mode window; the window just goes empty. This setting is saved, so a hidden overlay stays hidden after a restart.<br>
+                            Overlays with quick controls have their ON/OFF button on their own card. <span id="auto-overlays-help">Pit Timer, Fastest Lap and Message Box aren't listed: they show up by themselves when there's something to show.</span></span>
+                    </h3>
+                    <div class="overlay-grid" id="overlay-grid">
+                        <!-- Overlay buttons will be generated here -->
+                    </div>
+                </div>
+                <div class="live-group" data-overlay="leaderboard">
+                    <h3 class="live-group-title"><span class="live-group-icon">📋</span><span class="live-group-name">Leaderboard</span></h3>
+                    <div class="option-row">
+                        <span class="select-text">MFD Page:</span>
+                        <div class="mfd-button-group mfd-button-group--row" id="mfd-button-group">
+                            <button class="mfd-button mfd-button--sub" data-mfd="off">Off<span class="btn-sub">Timing</span></button>
+                            <button class="mfd-button mfd-button--sub" data-mfd="mfd1">MFD1<span class="btn-sub">Tyre</span></button>
+                            <button class="mfd-button mfd-button--sub" data-mfd="mfd2">MFD2<span class="btn-sub">Tyre Age</span></button>
+                            <button class="mfd-button mfd-button--sub" data-mfd="mfd3">MFD3<span class="btn-sub">Laps/Stops</span></button>
+                            <button class="mfd-button mfd-button--sub" data-mfd="mfd4">MFD4<span class="btn-sub">Gained/Lost</span></button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: MFD Page">?</button>
+                        <div class="help-card" hidden>Swaps the timing column for other info about each driver.<br>
+                            <strong>Off:</strong> the default timing display.<br>
+                            <strong>MFD1:</strong> current tyre compound.<br>
+                            <strong>MFD2:</strong> current tyre age (in completed laps).<br>
+                            <strong>MFD3:</strong> laps completed (outside of races), or number of pit stops / tyre changes (in races).<br>
+                            <strong>MFD4:</strong> positions gained or lost (races only).
+                            <div class="help-gallery">
+                                <div class="help-gallery-tabs">
+                                    <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/leaderboard-mfd-off.png" data-alt="Leaderboard with the default timing column">Off</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd1.png" data-alt="MFD1: Current Tyres, showing MEDIUM for each driver">MFD1</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd2.png" data-alt="MFD2: Current Tyre Age in laps">MFD2</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd3.png" data-alt="MFD3: Tyre Changes during the race">MFD3</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd4.png" data-alt="MFD4: positions gained or lost, with green and red arrows">MFD4</button>
+                                </div>
+                                <img src="/images/help/leaderboard-mfd-off.png" alt="Leaderboard with the default timing column" width="372" height="510" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <span class="select-text">Pane:</span>
+                        <div class="mfd-button-group" id="pane-button-group">
+                            <button class="mfd-button" data-pane="0">Full</button>
+                            <button class="mfd-button" data-pane="1">Narrow</button>
+                            <button class="mfd-button" data-pane="2">Short</button>
+                            <button class="mfd-button" data-pane="3">Narrow+Short</button>
+                            <button class="mfd-button" data-pane="4">Logo</button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Pane">?</button>
+                        <div class="help-card" hidden>Sets how much of the Leaderboard is shown.<br>
+                            <strong>Full:</strong> the default. Full width and height, shows everything.<br>
+                            <strong>Narrow:</strong> full height but narrower, without the timing column.<br>
+                            <strong>Short:</strong> full width, but only the session part at the top (session name, timer and any banners).<br>
+                            <strong>Narrow+Short:</strong> the session part at its smallest (narrow and short).<br>
+                            <strong>Logo:</strong> only the series logo (F1 or F2), everything else hidden.
+                            <div class="help-gallery">
+                                <div class="help-gallery-tabs">
+                                    <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/leaderboard-pane-full.png" data-alt="Full pane: session block and driver rows with timing">Full</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-narrow.png" data-alt="Narrow pane: driver rows without the timing column">Narrow</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-short.png" data-alt="Short pane: only the session block (logo, session name, lap counter)">Short</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-narrow-short.png" data-alt="Narrow+Short pane: the session block at its smallest">Narrow+Short</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-logo.png" data-alt="Logo pane: only the F1 logo">Logo</button>
+                                </div>
+                                <img src="/images/help/leaderboard-pane-full.png" alt="Full pane: session block and driver rows with timing" width="372" height="410" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <span class="select-text">Standings:</span>
+                        <div class="mfd-button-group mfd-button-group--row" id="standings-button-group">
+                            <button class="mfd-button" data-standings="off">Off</button>
+                            <button class="mfd-button" data-standings="drivers">Drivers</button>
+                            <button class="mfd-button" data-standings="constructors">Constructors</button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Standings">?</button>
+                        <div class="help-card" hidden>Replaces the Leaderboard with championship standings.<br>
+                            <strong>Off:</strong> the normal Leaderboard.<br>
+                            <strong>Drivers:</strong> Drivers' Championship, from <code>public/data/DriverStandings.json</code>.<br>
+                            <strong>Constructors:</strong> Constructors' Championship, from <code>public/data/ConstructorStandings.json</code>.<br>
+                            The game doesn't send standings, so edit those files to fill in your own.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-standings-drivers.png" alt="Drivers' Championship standings" width="485" height="500" loading="lazy"><figcaption>Drivers</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-standings-constructors.png" alt="Constructors' Championship standings" width="485" height="500" loading="lazy"><figcaption>Constructors</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-leader-gaps-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">[Race] Show Leader Gaps</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Leader Gaps">?</button>
+                        <div class="help-card" hidden>Shows each driver's gap to the race leader. When off, it shows the interval (gap to the car ahead).
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-toggles-off.png" alt="Leaderboard showing intervals to the car ahead" width="372" height="510" loading="lazy"><figcaption>Off (interval)</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-leader-gaps.png" alt="Leaderboard showing gaps to the leader" width="372" height="510" loading="lazy"><figcaption>On (gap to leader)</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-quali-times-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">[Non-Race] Show Lap Times</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Lap Times">?</button>
+                        <div class="help-card" hidden>Shows each driver's fastest lap time of the session. When off, only P1 shows a lap time and everyone else shows their gap to it.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-lap-times-off.png" alt="Qualifying: P1 lap time, gaps for everyone else" width="372" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-lap-times-on.png" alt="Qualifying: every driver shows their lap time" width="372" height="510" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-battery-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">[Race] Show Battery</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Battery">?</button>
+                        <div class="help-card" hidden>Shows each driver's battery level during a race, when the game provides it.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-battery-off.png" alt="Leaderboard without battery levels" width="450" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-battery-on.png" alt="Battery levels shown to the right of each row" width="450" height="510" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-penalties-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">[Race] Show Penalties</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Penalties">?</button>
+                        <div class="help-card" hidden>Shows each driver's total penalty time, when they have any. Unserved stop-and-go penalties count as 10s each, and an unserved drive-through shows as DT.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-penalties-off.png" alt="Bottom of the Leaderboard without penalties shown" width="486" height="310" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-penalties-on.png" alt="A 10s penalty shown next to Hamilton in P22" width="486" height="310" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-last-names-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Show Last Names</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Last Names">?</button>
+                        <div class="help-card" hidden>Shows the drivers' names in full width. The timing column is hidden while this is on.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-toggles-off.png" alt="Leaderboard with three-letter names and timing" width="372" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-last-names.png" alt="Leaderboard with full last names and no timing column" width="372" height="510" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-driver-numbers-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Show Driver Numbers</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Driver Numbers">?</button>
+                        <div class="help-card" hidden>Shows each driver's number instead of their team logo.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-toggles-off.png" alt="Leaderboard with team logos" width="372" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-driver-numbers.png" alt="Leaderboard with driver numbers in place of team logos" width="372" height="510" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="live-subhead">Player Indicators</div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-primary-pi-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Primary Player Indicator</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Primary Player Indicator">?</button>
+                        <div class="help-card" hidden>Highlights the active driver: a white background with their full name.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-indicator-none.png" alt="Rows without a player indicator" width="372" height="360" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-indicator-primary.png" alt="The player (Bearman) highlighted in white with full name" width="372" height="360" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-secondary-pi-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Secondary Player Indicator</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Secondary Player Indicator">?</button>
+                        <div class="help-card" hidden>A more subtle highlight for the active driver: just a team-colored bar next to their row.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-indicator-none.png" alt="Rows without a player indicator" width="372" height="360" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-indicator-secondary.png" alt="A team-colored bar next to the player (Bearman)" width="372" height="360" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="show-teammate-indicator-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Teammate Indicator</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Teammate Indicator">?</button>
+                        <div class="help-card" hidden>Highlights the active driver's teammate (if they have one), in the same style as the Primary Player Indicator.
+                            <div class="help-images">
+                                <figure><img src="/images/help/leaderboard-indicator-none.png" alt="Rows without a teammate indicator" width="372" height="360" loading="lazy"><figcaption>Off</figcaption></figure>
+                                <figure><img src="/images/help/leaderboard-indicator-teammate.png" alt="The player's teammate (Ocon) highlighted" width="372" height="360" loading="lazy"><figcaption>On</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="live-group" data-overlay="driver-comparison" id="live-dc-group">
+                    <h3 class="live-group-title"><span class="live-group-icon">⚔️</span><span class="live-group-name">Driver Comparison</span></h3>
+                    <div class="option-row">
+                        <span class="select-text">Practice / Qualifying:</span>
+                        <div class="mfd-button-group">
+                            <button class="mfd-button" data-dc-display="target">Leader/Target Delta</button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Display (Driver Comparison)">?</button>
+                        <div class="help-card" hidden>Picks which car the driver is compared with (the car ahead or behind) and how. Picking a layout also switches the overlay on; its ON/OFF button switches it off again and keeps the layout. The car ahead on track is always on the left (or the top row). The overlay hides itself while there's no such car: when leading with Driver Ahead, or when last with Driver Behind (in Interval and Speed also when the car behind is out of the race).<br>
+                            <strong>Interval</strong> (races only): the current gap between the two cars.<br>
+                            <strong>Speed</strong> (races only): both cars' speeds, and whether each one has DRS (or Overtake Mode on 2026 cars) available or open.<br>
+                            <strong>Laps</strong> (any session except Time Trial): sector and lap times of both drivers side by side. The faster driver in each column shows how much faster they were.<br>
+                            <strong>History</strong> (races only): the lap times of the last 4 laps both drivers completed, newest on the right. The faster driver on each lap shows how much faster they were.<br>
+                            <strong>Leader/Target Delta</strong> (practice and qualifying): the target driver's best lap (its sectors and lap time) on top, and below them how far ahead or behind the driver's best lap is in each one (gold when slower). Leading drivers are compared with P2.
+                            <div class="help-gallery">
+                                <div class="help-gallery-tabs">
+                                    <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/driver-comparison-interval.png" data-alt="Interval: OCON and BEARMAN cards with +0.472S CURRENT GAP between them">Interval</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-speed.png" data-alt="Speed: 299 and 295 km/h with both OT labels lit in turquoise">Speed</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-laps-last.png" data-alt="Laps: PIASTRI and BEARMAN sector and lap times for LAP 15, faster times as green deltas">Laps</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-history.png" data-alt="History: lap times for laps 12 to 15, the faster driver on each lap shown as a green delta">History</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-target.png" data-alt="Leader/Target Delta: NORRIS's best lap on top, TAZZOMAN in P6 below with -0.150, -0.215, +0.815 and +0.449">Leader/Target Delta</button>
+                                </div>
+                                <img src="/images/help/driver-comparison-interval.png" alt="Interval: OCON and BEARMAN cards with +0.472S CURRENT GAP between them" width="629" height="140" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <span class="select-text">Driver Ahead:</span>
+                        <div class="mfd-button-group mfd-button-group--row">
+                            <button class="mfd-button" data-dc-display="ahead:gap">Interval</button>
+                            <button class="mfd-button" data-dc-display="ahead:speed">Speed</button>
+                            <button class="mfd-button" data-dc-display="ahead:laps">Laps</button>
+                            <button class="mfd-button" data-dc-display="ahead:history">History</button>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <span class="select-text">Driver Behind:</span>
+                        <div class="mfd-button-group mfd-button-group--row">
+                            <button class="mfd-button" data-dc-display="behind:gap">Interval</button>
+                            <button class="mfd-button" data-dc-display="behind:speed">Speed</button>
+                            <button class="mfd-button" data-dc-display="behind:laps">Laps</button>
+                            <button class="mfd-button" data-dc-display="behind:history">History</button>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <span class="select-text">Laps Compare:</span>
+                        <div class="mfd-button-group mfd-button-group--row" id="driver-comparison-laps-button-group">
+                            <button class="mfd-button" data-dc-laps="last">Last Lap</button>
+                            <button class="mfd-button" data-dc-laps="best">Best Lap</button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Laps Compare (Driver Comparison)">?</button>
+                        <div class="help-card" hidden>Only for the Driver Ahead / Driver Behind Laps layouts (Leader/Target Delta always uses best laps, History always the latest laps).<br>
+                            <strong>Last Lap</strong> (races; practice and qualifying always use Best Lap): the last lap both drivers have completed (the same lap number for both).<br>
+                            <strong>Best Lap:</strong> each driver's best lap, whichever lap it was set on.
+                            <div class="help-images help-images--stacked">
+                                <figure><img src="/images/help/driver-comparison-laps-last.png" alt="Last Lap: both drivers' LAP 15 times" width="629" height="140" loading="lazy"><figcaption>Last Lap</figcaption></figure>
+                                <figure><img src="/images/help/driver-comparison-laps-best.png" alt="Best Lap: the same moment, comparing each driver's best lap" width="629" height="140" loading="lazy"><figcaption>Best Lap</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="live-group" data-overlay="driver-name">
+                    <h3 class="live-group-title"><span class="live-group-icon">👤</span><span class="live-group-name">Driver Name</span></h3>
+                    <div class="option-row">
+                        <span class="select-text">Display Variant:</span>
+                        <div class="mfd-button-group" id="driver-name-variant-button-group">
+                            <button class="mfd-button" data-variant="number">Player Name</button>
+                            <button class="mfd-button" data-variant="raceLeader">Race Leader</button>
+                            <button class="mfd-button" data-variant="raceStory">Race Story</button>
+                            <button class="mfd-button" data-variant="personalBest">Best Lap Time</button>
+                            <button class="mfd-button" data-variant="chasingDriverAhead">Chasing Driver Ahead</button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Display Variant">?</button>
+                        <div class="help-card" hidden>Picks which version of the overlay is shown while it's switched on. Some versions only work in certain sessions; if the one you picked can't be shown right now, Player Name is shown instead.<br>
+                            <strong>Player Name:</strong> the driver's number. Works in every session.<br>
+                            <strong>Race Leader:</strong> races only, while the driver is P1.<br>
+                            <strong>Race Story:</strong> races only. Starting position compared to the current one.<br>
+                            <strong>Best Lap Time:</strong> outside of races. The driver's best lap and the tyre it was set on.<br>
+                            <strong>Chasing Driver Ahead:</strong> races only. Shows who the driver is chasing; switches to Race Leader at P1.
+                            <div class="help-gallery">
+                                <div class="help-gallery-tabs">
+                                    <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/driver-name-player-name.png" data-alt="Player Name: position, name, team and the driver's number 87">Player Name</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-race-leader.png" data-alt="Race Leader: RACE LEADER shown next to the driver in P1">Race Leader</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-race-story.png" data-alt="Race Story: started 10th, now 9th">Race Story</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-best-lap.png" data-alt="Best Lap Time: 1:12.182, fastest overall, on the Soft tyre">Best Lap Time</button>
+                                    <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-chasing.png" data-alt="Chasing Driver Ahead: chasing Norris for 8th">Chasing Driver Ahead</button>
+                                </div>
+                                <img src="/images/help/driver-name-player-name.png" alt="Player Name: position, name, team and the driver's number 87" width="927" height="132" loading="lazy">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="live-group" data-overlay="lap-timer">
+                    <h3 class="live-group-title"><span class="live-group-icon">⏱️</span><span class="live-group-name">Lap Timer</span></h3>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="lap-timer-auto-hide-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Automatic Hiding</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Automatic Hiding (Lap Timer)">?</button>
+                        <div class="help-card" hidden>While the Lap Timer is switched on, it only shows while you're on track. In Practice and Qualifying it appears for the last 10% of your out lap and stays until you're back in the garage. In a Race it shows all the time, except in the garage and during the Formation Lap. In Time Trial it shows whenever you're out of the garage.<br>
+                            When off, the Lap Timer is always shown while it's switched on.</div>
+                    </div>
+                </div>
+                <div class="live-group" data-overlay="weather">
+                    <h3 class="live-group-title"><span class="live-group-icon">🌤️</span><span class="live-group-name">Weather</span></h3>
+                    <div class="option-row">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="forecast-toggle" class="toggle-checkbox">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-text">Show Forecast</span>
+                        </label>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Forecast">?</button>
+                        <div class="help-card" hidden>Shows or hides the Weather Forecast rows.
+                            <div class="help-images">
+                                <figure><img src="/images/help/weather-forecast-on.png" alt="Weather overlay with the forecast rows" width="300" height="745" loading="lazy"><figcaption>On</figcaption></figure>
+                                <figure><img src="/images/help/weather-forecast-off.png" alt="Weather overlay without the forecast rows" width="300" height="745" loading="lazy"><figcaption>Off</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="option-row">
+                        <span class="select-text">Forecast Session: <span id="weather-forecast-session-status">--</span></span>
+                        <div class="mfd-button-group" id="weather-forecast-session-group">
+                            <button class="mfd-button" data-forecast-nav="prev">&lt; Previous Session</button>
+                            <button class="mfd-button" data-forecast-nav="current">Current Session</button>
+                            <button class="mfd-button" data-forecast-nav="next">Next Session &gt;</button>
+                        </div>
+                        <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Forecast Session">?</button>
+                        <div class="help-card" hidden>If more than one session is left in the Race Weekend, you can choose which session's forecast to show. Use Previous/Next Session to move between them, or Current Session to jump back to the session you're in.
+                            <div class="help-images">
+                                <figure><img src="/images/help/weather-forecast-session-current.png" alt="Forecast for the current session, with no session name" width="300" height="365" loading="lazy"><figcaption>Current Session</figcaption></figure>
+                                <figure><img src="/images/help/weather-forecast-session-next.png" alt="Forecast for the Race, with RACE shown in the header" width="300" height="365" loading="lazy"><figcaption>Next Session (Race)</figcaption></figure>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
-        </section>
+        </div>
+
+        <!-- Settings page: everything else (fine-tuning) -->
+        <div class="controller-sections controller-page" id="page-settings" data-page="settings">
 
         <!-- Not "-options-section": the Lite build hides those per overlay, and this one applies to all -->
         <section class="overlay-section" id="general-settings-section">
@@ -73,20 +431,6 @@
             </div>
             <div class="option-row">
                 <label class="toggle-label">
-                    <input type="checkbox" id="forecast-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">Show Forecast</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Forecast">?</button>
-                <div class="help-card" hidden>Shows or hides the Weather Forecast rows.
-                    <div class="help-images">
-                        <figure><img src="/images/help/weather-forecast-on.png" alt="Weather overlay with the forecast rows" width="300" height="745" loading="lazy"><figcaption>On</figcaption></figure>
-                        <figure><img src="/images/help/weather-forecast-off.png" alt="Weather overlay without the forecast rows" width="300" height="745" loading="lazy"><figcaption>Off</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
                     <input type="checkbox" id="weather-auto-formation-lap-toggle" class="toggle-checkbox">
                     <span class="toggle-slider"></span>
                     <span class="toggle-text">Show on Formation Lap</span>
@@ -110,21 +454,6 @@
                 </label>
                 <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Rotate Forecast">?</button>
                 <div class="help-card" hidden>If the session has more than 4 forecast times, shows all of them by switching to the next set every 10 seconds. When off, only the first 4 are shown.</div>
-            </div>
-            <div class="option-row">
-                <span class="select-text">Forecast Session: <span id="weather-forecast-session-status">--</span></span>
-                <div class="mfd-button-group" id="weather-forecast-session-group">
-                    <button class="mfd-button" data-forecast-nav="prev">&lt; Previous Session</button>
-                    <button class="mfd-button" data-forecast-nav="current">Current Session</button>
-                    <button class="mfd-button" data-forecast-nav="next">Next Session &gt;</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Forecast Session">?</button>
-                <div class="help-card" hidden>If more than one session is left in the Race Weekend, you can choose which session's forecast to show. Use Previous/Next Session to move between them, or Current Session to jump back to the session you're in.
-                    <div class="help-images">
-                        <figure><img src="/images/help/weather-forecast-session-current.png" alt="Forecast for the current session, with no session name" width="300" height="365" loading="lazy"><figcaption>Current Session</figcaption></figure>
-                        <figure><img src="/images/help/weather-forecast-session-next.png" alt="Forecast for the Race, with RACE shown in the header" width="300" height="365" loading="lazy"><figcaption>Next Session (Race)</figcaption></figure>
-                    </div>
-                </div>
             </div>
         </section>
 
@@ -287,21 +616,6 @@
             <h2>Lap Timer Options</h2>
             <div class="option-row">
                 <label class="select-label">
-                    <span class="select-text">Visibility Mode:</span>
-                    <select id="lap-timer-visibility-mode" class="select-dropdown">
-                        <option value="off">Always Off</option>
-                        <option value="automatic">Automatic</option>
-                        <option value="always-on">Always On</option>
-                    </select>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Visibility Mode (Lap Timer)">?</button>
-                <div class="help-card" hidden>The Lap Timer has no Overlay Visibility button, so its visibility is set here.<br>
-                    <strong>Always Off:</strong> never shown.<br>
-                    <strong>Automatic:</strong> shows by itself while you're on track. In Practice and Qualifying it appears for the last 10% of your out lap and stays until you're back in the garage. In a Race it shows all the time, except in the garage and during the Formation Lap. In Time Trial it shows whenever you're out of the garage.<br>
-                    <strong>Always On:</strong> always shown.</div>
-            </div>
-            <div class="option-row">
-                <label class="select-label">
                     <span class="select-text">Time Trial Comparison:</span>
                     <select id="lap-timer-tt-comparison-mode" class="select-dropdown">
                         <option value="playerSessionBest">Player Session Best</option>
@@ -458,81 +772,6 @@
                 <span class="help-card" hidden>These options apply to both Leaderboard versions (Initials and Last Name). Options marked <strong>[Race]</strong> only make a difference during Race sessions, and <strong>[Non-Race]</strong> options only in all other sessions. Options without a mark work in every session. The example images show the Initials version; the Last Name version behaves the same.</span>
             </h2>
             <div class="option-row">
-                <span class="select-text">MFD Page:</span>
-                <div class="mfd-button-group" id="mfd-button-group">
-                    <button class="mfd-button" data-mfd="off">Off</button>
-                    <button class="mfd-button" data-mfd="mfd1">MFD1</button>
-                    <button class="mfd-button" data-mfd="mfd2">MFD2</button>
-                    <button class="mfd-button" data-mfd="mfd3">MFD3</button>
-                    <button class="mfd-button" data-mfd="mfd4">MFD4</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: MFD Page">?</button>
-                <div class="help-card" hidden>Swaps the timing column for other info about each driver.<br>
-                    <strong>Off:</strong> the default timing display.<br>
-                    <strong>MFD1:</strong> current tyre compound.<br>
-                    <strong>MFD2:</strong> current tyre age (in completed laps).<br>
-                    <strong>MFD3:</strong> laps completed (outside of races), or number of pit stops / tyre changes (in races).<br>
-                    <strong>MFD4:</strong> positions gained or lost (races only).
-                    <div class="help-gallery">
-                        <div class="help-gallery-tabs">
-                            <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/leaderboard-mfd-off.png" data-alt="Leaderboard with the default timing column">Off</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd1.png" data-alt="MFD1: Current Tyres, showing MEDIUM for each driver">MFD1</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd2.png" data-alt="MFD2: Current Tyre Age in laps">MFD2</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd3.png" data-alt="MFD3: Tyre Changes during the race">MFD3</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-mfd4.png" data-alt="MFD4: positions gained or lost, with green and red arrows">MFD4</button>
-                        </div>
-                        <img src="/images/help/leaderboard-mfd-off.png" alt="Leaderboard with the default timing column" width="372" height="510" loading="lazy">
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <span class="select-text">Pane:</span>
-                <div class="mfd-button-group" id="pane-button-group">
-                    <button class="mfd-button" data-pane="0">Full</button>
-                    <button class="mfd-button" data-pane="1">Narrow</button>
-                    <button class="mfd-button" data-pane="2">Short</button>
-                    <button class="mfd-button" data-pane="3">Narrow+Short</button>
-                    <button class="mfd-button" data-pane="4">Logo</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Pane">?</button>
-                <div class="help-card" hidden>Sets how much of the Leaderboard is shown.<br>
-                    <strong>Full:</strong> the default. Full width and height, shows everything.<br>
-                    <strong>Narrow:</strong> full height but narrower, without the timing column.<br>
-                    <strong>Short:</strong> full width, but only the session part at the top (session name, timer and any banners).<br>
-                    <strong>Narrow+Short:</strong> the session part at its smallest (narrow and short).<br>
-                    <strong>Logo:</strong> only the series logo (F1 or F2), everything else hidden.
-                    <div class="help-gallery">
-                        <div class="help-gallery-tabs">
-                            <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/leaderboard-pane-full.png" data-alt="Full pane: session block and driver rows with timing">Full</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-narrow.png" data-alt="Narrow pane: driver rows without the timing column">Narrow</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-short.png" data-alt="Short pane: only the session block (logo, session name, lap counter)">Short</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-narrow-short.png" data-alt="Narrow+Short pane: the session block at its smallest">Narrow+Short</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/leaderboard-pane-logo.png" data-alt="Logo pane: only the F1 logo">Logo</button>
-                        </div>
-                        <img src="/images/help/leaderboard-pane-full.png" alt="Full pane: session block and driver rows with timing" width="372" height="410" loading="lazy">
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <span class="select-text">Standings:</span>
-                <div class="mfd-button-group" id="standings-button-group">
-                    <button class="mfd-button" data-standings="off">Off</button>
-                    <button class="mfd-button" data-standings="drivers">Drivers</button>
-                    <button class="mfd-button" data-standings="constructors">Constructors</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Standings">?</button>
-                <div class="help-card" hidden>Replaces the Leaderboard with championship standings.<br>
-                    <strong>Off:</strong> the normal Leaderboard.<br>
-                    <strong>Drivers:</strong> Drivers' Championship, from <code>public/data/DriverStandings.json</code>.<br>
-                    <strong>Constructors:</strong> Constructors' Championship, from <code>public/data/ConstructorStandings.json</code>.<br>
-                    The game doesn't send standings, so edit those files to fill in your own.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-standings-drivers.png" alt="Drivers' Championship standings" width="485" height="500" loading="lazy"><figcaption>Drivers</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-standings-constructors.png" alt="Constructors' Championship standings" width="485" height="500" loading="lazy"><figcaption>Constructors</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
                 <label class="toggle-label">
                     <input type="checkbox" id="standings-formation-lap-toggle" class="toggle-checkbox">
                     <span class="toggle-slider"></span>
@@ -572,104 +811,6 @@
             </div>
             <div class="option-row">
                 <label class="toggle-label">
-                    <input type="checkbox" id="show-last-names-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">Show Last Names</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Last Names">?</button>
-                <div class="help-card" hidden>Shows the drivers' names in full width. The timing column is hidden while this is on.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-toggles-off.png" alt="Leaderboard with three-letter names and timing" width="372" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-last-names.png" alt="Leaderboard with full last names and no timing column" width="372" height="510" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-driver-numbers-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">Show Driver Numbers</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Driver Numbers">?</button>
-                <div class="help-card" hidden>Shows each driver's number instead of their team logo.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-toggles-off.png" alt="Leaderboard with team logos" width="372" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-driver-numbers.png" alt="Leaderboard with driver numbers in place of team logos" width="372" height="510" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-leader-gaps-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">[Race] Show Leader Gaps</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Leader Gaps">?</button>
-                <div class="help-card" hidden>Shows each driver's gap to the race leader. When off, it shows the interval (gap to the car ahead).
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-toggles-off.png" alt="Leaderboard showing intervals to the car ahead" width="372" height="510" loading="lazy"><figcaption>Off (interval)</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-leader-gaps.png" alt="Leaderboard showing gaps to the leader" width="372" height="510" loading="lazy"><figcaption>On (gap to leader)</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-quali-times-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">[Non-Race] Show Lap Times</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Lap Times">?</button>
-                <div class="help-card" hidden>Shows each driver's fastest lap time of the session. When off, only P1 shows a lap time and everyone else shows their gap to it.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-lap-times-off.png" alt="Qualifying: P1 lap time, gaps for everyone else" width="372" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-lap-times-on.png" alt="Qualifying: every driver shows their lap time" width="372" height="510" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-primary-pi-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">Primary Player Indicator</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Primary Player Indicator">?</button>
-                <div class="help-card" hidden>Highlights the active driver: a white background with their full name.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-indicator-none.png" alt="Rows without a player indicator" width="372" height="360" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-indicator-primary.png" alt="The player (Bearman) highlighted in white with full name" width="372" height="360" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-secondary-pi-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">Secondary Player Indicator</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Secondary Player Indicator">?</button>
-                <div class="help-card" hidden>A more subtle highlight for the active driver: just a team-colored bar next to their row.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-indicator-none.png" alt="Rows without a player indicator" width="372" height="360" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-indicator-secondary.png" alt="A team-colored bar next to the player (Bearman)" width="372" height="360" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-teammate-indicator-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">Teammate Indicator</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Teammate Indicator">?</button>
-                <div class="help-card" hidden>Highlights the active driver's teammate (if they have one), in the same style as the Primary Player Indicator.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-indicator-none.png" alt="Rows without a teammate indicator" width="372" height="360" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-indicator-teammate.png" alt="The player's teammate (Ocon) highlighted" width="372" height="360" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
                     <input type="checkbox" id="show-drs-indicators-toggle" class="toggle-checkbox">
                     <span class="toggle-slider"></span>
                     <span class="toggle-text">Show DRS/Overtake Mode Indicators</span>
@@ -679,34 +820,6 @@
                     <div class="help-images">
                         <figure><img src="/images/help/leaderboard-drs-2025.png" alt="Green DRS bars next to three drivers (2025 cars)" width="372" height="510" loading="lazy"><figcaption>DRS (2025 cars)</figcaption></figure>
                         <figure><img src="/images/help/leaderboard-drs-2026.png" alt="Turquoise Overtake Mode bars next to five drivers (2026 cars)" width="372" height="510" loading="lazy"><figcaption>Overtake Mode (2026 cars)</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-battery-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">[Race] Show Battery</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Battery">?</button>
-                <div class="help-card" hidden>Shows each driver's battery level during a race, when the game provides it.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-battery-off.png" alt="Leaderboard without battery levels" width="450" height="510" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-battery-on.png" alt="Battery levels shown to the right of each row" width="450" height="510" loading="lazy"><figcaption>On</figcaption></figure>
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <label class="toggle-label">
-                    <input type="checkbox" id="show-penalties-toggle" class="toggle-checkbox">
-                    <span class="toggle-slider"></span>
-                    <span class="toggle-text">[Race] Show Penalties</span>
-                </label>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Show Penalties">?</button>
-                <div class="help-card" hidden>Shows each driver's total penalty time, when they have any. Unserved stop-and-go penalties count as 10s each, and an unserved drive-through shows as DT.
-                    <div class="help-images">
-                        <figure><img src="/images/help/leaderboard-penalties-off.png" alt="Bottom of the Leaderboard without penalties shown" width="486" height="310" loading="lazy"><figcaption>Off</figcaption></figure>
-                        <figure><img src="/images/help/leaderboard-penalties-on.png" alt="A 10s penalty shown next to Hamilton in P22" width="486" height="310" loading="lazy"><figcaption>On</figcaption></figure>
                     </div>
                 </div>
             </div>
@@ -728,34 +841,6 @@
 
         <section class="overlay-section" id="driver-name-options-section">
             <h2>Driver Name Options</h2>
-            <div class="option-row">
-                <span class="select-text">Display Variant:</span>
-                <div class="mfd-button-group" id="driver-name-variant-button-group">
-                    <button class="mfd-button" data-variant="number">Player Name</button>
-                    <button class="mfd-button" data-variant="raceLeader">Race Leader</button>
-                    <button class="mfd-button" data-variant="raceStory">Race Story</button>
-                    <button class="mfd-button" data-variant="personalBest">Best Lap Time</button>
-                    <button class="mfd-button" data-variant="chasingDriverAhead">Chasing Driver Ahead</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Display Variant">?</button>
-                <div class="help-card" hidden>Picks which version of the overlay is shown while it's switched on. Some versions only work in certain sessions; if the one you picked can't be shown right now, Player Name is shown instead.<br>
-                    <strong>Player Name:</strong> the driver's number. Works in every session.<br>
-                    <strong>Race Leader:</strong> races only, while the driver is P1.<br>
-                    <strong>Race Story:</strong> races only. Starting position compared to the current one.<br>
-                    <strong>Best Lap Time:</strong> outside of races. The driver's best lap and the tyre it was set on.<br>
-                    <strong>Chasing Driver Ahead:</strong> races only. Shows who the driver is chasing; switches to Race Leader at P1.
-                    <div class="help-gallery">
-                        <div class="help-gallery-tabs">
-                            <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/driver-name-player-name.png" data-alt="Player Name: position, name, team and the driver's number 87">Player Name</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-race-leader.png" data-alt="Race Leader: RACE LEADER shown next to the driver in P1">Race Leader</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-race-story.png" data-alt="Race Story: started 10th, now 9th">Race Story</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-best-lap.png" data-alt="Best Lap Time: 1:12.182, fastest overall, on the Soft tyre">Best Lap Time</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-name-chasing.png" data-alt="Chasing Driver Ahead: chasing Norris for 8th">Chasing Driver Ahead</button>
-                        </div>
-                        <img src="/images/help/driver-name-player-name.png" alt="Player Name: position, name, team and the driver's number 87" width="927" height="132" loading="lazy">
-                    </div>
-                </div>
-            </div>
             <div class="option-row">
                 <label class="toggle-label">
                     <input type="checkbox" id="driver-name-number-image-toggle" class="toggle-checkbox">
@@ -783,67 +868,6 @@
 
         <section class="overlay-section" id="driver-comparison-options-section">
             <h2>Driver Comparison Options</h2>
-            <!-- Off + one button per layout (the original SimHub controller's Ahead 1-3 / Behind 1-3).
-                 Replaces the Overlay Visibility button: exactly one of the seven is active. -->
-            <div class="option-row">
-                <span class="select-text">Display:</span>
-                <div class="mfd-button-group" id="driver-comparison-display-off-group">
-                    <button class="mfd-button" data-dc-display="off">Off</button>
-                    <button class="mfd-button" data-dc-display="target">Leader/Target Delta</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Display (Driver Comparison)">?</button>
-                <div class="help-card" hidden>Turns the overlay off, or picks which car the driver is compared with (the car ahead or behind) and how. The car ahead on track is always on the left (or the top row). The overlay hides itself while there's no such car: when leading with Driver Ahead, or when last with Driver Behind (in Interval and Speed also when the car behind is out of the race).<br>
-                    <strong>Interval</strong> (races only): the current gap between the two cars.<br>
-                    <strong>Speed</strong> (races only): both cars' speeds, and whether each one has DRS (or Overtake Mode on 2026 cars) available or open.<br>
-                    <strong>Laps</strong> (any session except Time Trial): sector and lap times of both drivers side by side. The faster driver in each column shows how much faster they were.<br>
-                    <strong>History</strong> (races only): the lap times of the last 4 laps both drivers completed, newest on the right. The faster driver on each lap shows how much faster they were.<br>
-                    <strong>Leader/Target Delta</strong> (practice and qualifying): the target driver's best lap (its sectors and lap time) on top, and below them how far ahead or behind the driver's best lap is in each one (gold when slower). Leading drivers are compared with P2.
-                    <div class="help-gallery">
-                        <div class="help-gallery-tabs">
-                            <button type="button" class="help-gallery-tab active" aria-pressed="true" data-src="/images/help/driver-comparison-interval.png" data-alt="Interval: OCON and BEARMAN cards with +0.472S CURRENT GAP between them">Interval</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-speed.png" data-alt="Speed: 299 and 295 km/h with both OT labels lit in turquoise">Speed</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-laps-last.png" data-alt="Laps: PIASTRI and BEARMAN sector and lap times for LAP 15, faster times as green deltas">Laps</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-history.png" data-alt="History: lap times for laps 12 to 15, the faster driver on each lap shown as a green delta">History</button>
-                            <button type="button" class="help-gallery-tab" aria-pressed="false" data-src="/images/help/driver-comparison-target.png" data-alt="Leader/Target Delta: NORRIS's best lap on top, TAZZOMAN in P6 below with -0.150, -0.215, +0.815 and +0.449">Leader/Target Delta</button>
-                        </div>
-                        <img src="/images/help/driver-comparison-interval.png" alt="Interval: OCON and BEARMAN cards with +0.472S CURRENT GAP between them" width="629" height="140" loading="lazy">
-                    </div>
-                </div>
-            </div>
-            <div class="option-row">
-                <span class="select-text">Driver Ahead:</span>
-                <div class="mfd-button-group">
-                    <button class="mfd-button" data-dc-display="ahead:gap">Interval</button>
-                    <button class="mfd-button" data-dc-display="ahead:speed">Speed</button>
-                    <button class="mfd-button" data-dc-display="ahead:laps">Laps</button>
-                    <button class="mfd-button" data-dc-display="ahead:history">History</button>
-                </div>
-            </div>
-            <div class="option-row">
-                <span class="select-text">Driver Behind:</span>
-                <div class="mfd-button-group">
-                    <button class="mfd-button" data-dc-display="behind:gap">Interval</button>
-                    <button class="mfd-button" data-dc-display="behind:speed">Speed</button>
-                    <button class="mfd-button" data-dc-display="behind:laps">Laps</button>
-                    <button class="mfd-button" data-dc-display="behind:history">History</button>
-                </div>
-            </div>
-            <div class="option-row">
-                <span class="select-text">Laps Compare:</span>
-                <div class="mfd-button-group" id="driver-comparison-laps-button-group">
-                    <button class="mfd-button" data-dc-laps="last">Last Lap</button>
-                    <button class="mfd-button" data-dc-laps="best">Best Lap</button>
-                </div>
-                <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Laps Compare (Driver Comparison)">?</button>
-                <div class="help-card" hidden>Only for the Driver Ahead / Driver Behind Laps layouts (Leader/Target Delta always uses best laps, History always the latest laps).<br>
-                    <strong>Last Lap</strong> (races; practice and qualifying always use Best Lap): the last lap both drivers have completed (the same lap number for both).<br>
-                    <strong>Best Lap:</strong> each driver's best lap, whichever lap it was set on.
-                    <div class="help-images help-images--stacked">
-                        <figure><img src="/images/help/driver-comparison-laps-last.png" alt="Last Lap: both drivers' LAP 15 times" width="629" height="140" loading="lazy"><figcaption>Last Lap</figcaption></figure>
-                        <figure><img src="/images/help/driver-comparison-laps-best.png" alt="Best Lap: the same moment, comparing each driver's best lap" width="629" height="140" loading="lazy"><figcaption>Best Lap</figcaption></figure>
-                    </div>
-                </div>
-            </div>
             <div class="option-row">
                 <label class="select-label">
                     <span class="select-text">Delta Target:</span>
@@ -925,7 +949,7 @@
             <h2 class="custom-overlays-header">
                 <span>Custom Overlays</span>
                 <button type="button" class="help-btn" aria-expanded="false" aria-label="Help: Custom Overlays">?</button>
-                <span class="help-card" hidden>Your own overlays, made by you or shared by others. Put them in the <code>views/custom/</code> folder (see the README there), then press <strong>Refresh</strong> to list new ones here. Each overlay gets a Visible toggle, plus any settings its creator added. "Telemetry Example" is a sample to copy and start from.</span>
+                <span class="help-card" hidden>Your own overlays, made by you or shared by others. Put them in the <code>views/custom/</code> folder (see the README there), then press <strong>Refresh</strong> to list new ones here. Each overlay gets an ON/OFF button on the Live page, plus any settings its creator added here. "Telemetry Example" is a sample to copy and start from.</span>
                 <button class="mfd-button" id="custom-overlays-refresh-btn">Refresh</button>
             </h2>
             <div id="custom-overlays-list">
@@ -979,32 +1003,118 @@
             renderOverlayButtons();
         });
 
-        // Render overlay toggle buttons
-        function renderOverlayButtons() {
-            if (!currentConfig || !currentConfig.overlays) return;
+        // ── Live page ────────────────────────────────────────────────────────────────
+        // Every overlay you can switch on/off, built-in and custom, in LIVE_ORDER (overlays
+        // missing from the list follow in config order, custom overlays last). Overlays with
+        // quick controls get their own card (ON/OFF in its title); the rest share the
+        // Other Overlays grid card, which comes first.
+        const LIVE_ORDER = ['leaderboard', 'mini-leaderboard', 'driver-name', 'driver-comparison', 'lap-timer',
+            'fastest-sectors', 'speedometer', 'live-speed', 'turn-indicator', 'car-damage', 'weather',
+            'session-info', 'pit-window'];
+        // These show up by themselves, so they get no ON/OFF button
+        const NO_VISIBILITY_BUTTON = ['pit-timer', 'message-box'];
+        const liveGroups = document.getElementById('live-groups');
+        const overlaysCard = document.getElementById('overlay-visibility-section');
+        const overlayCards = [...liveGroups.querySelectorAll('.live-group[data-overlay]')];
 
-            overlayGrid.innerHTML = '';
-            
-            for (const [overlayId, overlay] of Object.entries(currentConfig.overlays)) {
-                // Skip overlays that don't have manual visibility control
-                if (overlayId === 'lap-timer' || overlayId === 'pit-timer' || overlayId === 'message-box') continue;
-                // Driver Comparison: Off + layout buttons in its own section
-                if (overlayId === 'driver-comparison') continue;
-                if (!isOverlayIncluded(overlayId)) continue;
+        // Lap Timer: ON/OFF + Automatic Hiding map onto its visibilityMode (off / automatic / always-on).
+        // autoHide is saved separately so the choice survives switching the timer off.
+        function getLapTimerAutoHide(lt) {
+            if (lt.visibilityMode === 'automatic') return true;
+            if (lt.visibilityMode === 'always-on') return false;
+            return lt.autoHide !== false;
+        }
 
-                const button = document.createElement('button');
-                button.className = `overlay-button ${overlay.visible ? 'active' : ''}`;
-                button.dataset.overlayId = overlayId;
-                
-                button.innerHTML = `
-                    <span class="overlay-icon">${getOverlayIcon(overlayId)}</span>
-                    <span class="overlay-name">${overlay.name}</span>
-                    <span class="overlay-status">${overlay.visible ? 'ON' : 'OFF'}</span>
-                `;
-                
-                button.addEventListener('click', () => toggleOverlay(overlayId));
-                overlayGrid.appendChild(button);
+        // { id, name, icon, state: 'on' | 'off' | 'auto', toggle }
+        function getLiveEntries() {
+            const overlays = currentConfig?.overlays || {};
+            const configOrder = Object.keys(overlays);
+            const rank = id => {
+                const i = LIVE_ORDER.indexOf(id);
+                return i >= 0 ? i : LIVE_ORDER.length + configOrder.indexOf(id);
+            };
+            const entries = configOrder
+                .filter(id => !NO_VISIBILITY_BUTTON.includes(id) && isOverlayIncluded(id))
+                .sort((a, b) => rank(a) - rank(b))
+                .map(id => {
+                    const overlay = overlays[id];
+                    let state = overlay.visible ? 'on' : 'off';
+                    if (id === 'lap-timer') {
+                        const mode = overlay.visibilityMode || 'automatic';
+                        state = mode === 'off' ? 'off' : mode === 'automatic' ? 'auto' : 'on';
+                    }
+                    return { id, name: overlay.name, icon: getOverlayIcon(id), state, toggle: () => toggleOverlay(id) };
+                });
+            for (const overlay of customOverlays) {
+                if (overlay.error) continue;
+                const visible = customValue(overlay, 'visible', true) === true;
+                entries.push({
+                    id: `custom:${overlay.id}`, name: overlay.name, icon: '🧩', state: visible ? 'on' : 'off',
+                    toggle: () => setCustomValue(overlay, 'visible', !visible)
+                });
             }
+            return entries;
+        }
+
+        const STATUS_TEXT = { on: 'ON', off: 'OFF', auto: 'AUTO' };
+
+        function createGridButton(entry) {
+            const button = document.createElement('button');
+            button.className = 'overlay-button';
+            button.classList.toggle('active', entry.state !== 'off');
+            const icon = document.createElement('span');
+            icon.className = 'overlay-icon';
+            icon.textContent = entry.icon;
+            const name = document.createElement('span');
+            name.className = 'overlay-name';
+            name.textContent = entry.name;   // textContent: custom overlay names come from user files
+            const status = document.createElement('span');
+            status.className = 'overlay-status';
+            status.textContent = STATUS_TEXT[entry.state];
+            button.append(icon, name, status);
+            button.addEventListener('click', entry.toggle);
+            return button;
+        }
+
+        function createCardToggle(entry) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'live-toggle';
+            button.classList.toggle('active', entry.state !== 'off');
+            button.classList.toggle('auto', entry.state === 'auto');
+            button.textContent = STATUS_TEXT[entry.state];
+            button.setAttribute('aria-label', `${entry.name}: ${STATUS_TEXT[entry.state]}`);
+            button.addEventListener('click', entry.toggle);
+            return button;
+        }
+
+        // Re-run on every config change. Cards are moved, never rebuilt, so their controls
+        // keep their listeners (and any open help card stays open).
+        function renderLive() {
+            overlayGrid.innerHTML = '';
+            liveGroups.querySelectorAll('.live-toggle').forEach(el => el.remove());
+            overlayCards.forEach(card => {
+                card.hidden = !isOverlayIncluded(card.dataset.overlay);
+                card.classList.remove('active');
+            });
+            if (!currentConfig?.overlays) return;
+
+            liveGroups.prepend(overlaysCard);
+            for (const entry of getLiveEntries()) {
+                const card = overlayCards.find(c => c.dataset.overlay === entry.id);
+                if (!card) {
+                    overlayGrid.appendChild(createGridButton(entry));
+                    continue;
+                }
+                card.querySelector('.live-group-title').appendChild(createCardToggle(entry));
+                card.classList.toggle('active', entry.state !== 'off');
+                liveGroups.appendChild(card);
+            }
+            overlaysCard.hidden = overlayGrid.childElementCount === 0;
+        }
+
+        function renderOverlayButtons() {
+            renderLive();
         }
 
         // Lite version: only the included overlays get a visibility button and an options section.
@@ -1017,17 +1127,14 @@
 
         // Overlay Visibility hint: the overlays without a visibility button, named for what this
         // version actually includes (the full text in the HTML lists all four)
-        const AUTO_OVERLAYS = [['lap-timer', 'Lap Timer'], ['pit-timer', 'Pit Timer'], ['fastest-lap', 'Fastest Lap'], ['message-box', 'Message Box']];
+        const AUTO_OVERLAYS = [['pit-timer', 'Pit Timer'], ['fastest-lap', 'Fastest Lap'], ['message-box', 'Message Box']];
         function updateAutoOverlaysHelp() {
             const names = AUTO_OVERLAYS.filter(([id]) => isOverlayIncluded(id)).map(([, name]) => name);
             const el = document.getElementById('auto-overlays-help');
-            const dcText = isOverlayIncluded('driver-comparison') ? 'Driver Comparison is turned on and off in its own section.' : '';
-            if (names.length === 0) { el.textContent = dcText; return; }
+            if (names.length === 0) { el.textContent = ''; return; }
             const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
             const single = names.length === 1;
-            el.textContent = `${list} ${single ? "isn't" : "aren't"} listed here: ${single ? 'it shows up by itself' : 'they show up by themselves'} when there's something to show`
-                + (names.includes('Lap Timer') ? ` (${single ? 'its' : "Lap Timer's"} visibility is set in its own section).` : '.')
-                + (dcText ? ` ${dcText}` : '');
+            el.textContent = `${list} ${single ? "isn't" : "aren't"} listed here: ${single ? 'it shows up by itself' : 'they show up by themselves'} when there's something to show.`;
         }
 
         async function loadLiteInfo() {
@@ -1068,16 +1175,18 @@
         function getOverlayIcon(overlayId) {
             const icons = {
                 'weather': '🌤️',
-                'speedometer': '⏱️',
+                'speedometer': '🏎️',
                 'live-speed': '💨',
                 'turn-indicator': '⤴️',
                 'mini-leaderboard': '🏆',
                 'session-info': 'ℹ️',
-                'pit-window': '🪟',
-                'car-damage': '💣',
+                'pit-window': '🛞',
+                'car-damage': '💥',
                 'leaderboard': '📋',
                 'driver-name': '👤',
-                'driver-comparison': '⚔️'
+                'driver-comparison': '⚔️',
+                'lap-timer': '⏱️',
+                'fastest-sectors': '🟣'
             };
             return icons[overlayId] || '📺';
         }
@@ -1085,7 +1194,17 @@
         // Toggle overlay visibility
         function toggleOverlay(overlayId) {
             if (!currentConfig || !currentConfig.overlays[overlayId]) return;
-            
+
+            if (overlayId === 'lap-timer') {
+                const lt = currentConfig.overlays['lap-timer'];
+                const autoHide = getLapTimerAutoHide(lt);
+                const on = (lt.visibilityMode || 'automatic') !== 'off';
+                setLapTimerOption('autoHide', autoHide);   // remembered while the timer is off
+                setLapTimerOption('visibilityMode', on ? 'off' : autoHide ? 'automatic' : 'always-on');
+                renderOverlayButtons();
+                return;
+            }
+
             const newVisibility = !currentConfig.overlays[overlayId].visible;
             
             // Send update to server
@@ -1385,15 +1504,23 @@
             carDamageAutoDurationInput.value     = (carDamageConfig.autoDuration || CAR_DAMAGE_AUTO_DEFAULT_DURATION) / 1000;
         }
 
-        // Lap timer visibility mode handling
-        const lapTimerVisibilityMode = document.getElementById('lap-timer-visibility-mode');
+        // Lap timer visibility: ON/OFF on the Live page + Automatic Hiding (see getLapTimerAutoHide)
+        function setLapTimerOption(property, value) {
+            socket.emit('config_update', { overlay: 'lap-timer', property, value });
+            if (currentConfig?.overlays?.['lap-timer']) currentConfig.overlays['lap-timer'][property] = value;
+        }
 
-        lapTimerVisibilityMode.addEventListener('change', () => {
-            socket.emit('config_update', {
-                overlay: 'lap-timer',
-                property: 'visibilityMode',
-                value: lapTimerVisibilityMode.value
-            });
+        const lapTimerAutoHideToggle = document.getElementById('lap-timer-auto-hide-toggle');
+
+        lapTimerAutoHideToggle.addEventListener('change', () => {
+            const lt = currentConfig?.overlays?.['lap-timer'];
+            if (!lt) return;
+            const autoHide = lapTimerAutoHideToggle.checked;
+            setLapTimerOption('autoHide', autoHide);
+            if ((lt.visibilityMode || 'automatic') !== 'off') {
+                setLapTimerOption('visibilityMode', autoHide ? 'automatic' : 'always-on');
+            }
+            renderOverlayButtons();
         });
 
         // Lap timer Time Trial comparison mode handling
@@ -1550,7 +1677,7 @@
             if (!currentConfig || !currentConfig.overlays || !currentConfig.overlays['lap-timer']) return;
             
             const lapTimerConfig = currentConfig.overlays['lap-timer'];
-            lapTimerVisibilityMode.value = lapTimerConfig.visibilityMode || 'automatic';
+            lapTimerAutoHideToggle.checked = getLapTimerAutoHide(lapTimerConfig);
             lapTimerTTComparisonMode.value = lapTimerConfig.ttComparisonMode || 'personalBest';
             lapTimerKnockoutComparisonMode.value = lapTimerConfig.knockoutComparisonMode || 'default';
             lapTimerRaceComparisonMode.value = lapTimerConfig.raceComparisonMode || 'personalBest';
@@ -1634,16 +1761,13 @@
             updateDriverComparisonOptions();
         }
 
-        // Off / "side:mode" buttons. Mode + side are sent before visible, so the overlay never
-        // shows the old layout for a moment when it's turned on.
-        document.getElementById('driver-comparison-options-section').addEventListener('click', (e) => {
+        // "target" / "side:mode" buttons (Live page). Picking one also switches the overlay on;
+        // switching it off is its ON/OFF button. Mode + side are sent before visible, so the
+        // overlay never shows the old layout for a moment when it's turned on.
+        document.getElementById('live-dc-group').addEventListener('click', (e) => {
             const btn = e.target.closest('[data-dc-display]');
             if (!btn) return;
             const display = btn.dataset.dcDisplay;
-            if (display === 'off') {
-                setDriverComparisonOption('visible', false);
-                return;
-            }
             if (display === 'target') {
                 setDriverComparisonOption('mode', 'target');
                 setDriverComparisonOption('visible', true);
@@ -1680,8 +1804,9 @@
             document.querySelectorAll('#driver-comparison-laps-button-group .mfd-button').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.dcLaps === lapsCompare);
             });
-            const display = !dc.visible ? 'off' : mode === 'target' ? 'target' : `${side}:${mode}`;
-            document.querySelectorAll('#driver-comparison-options-section [data-dc-display]').forEach(btn => {
+            // The chosen layout stays lit while the overlay is off, so you can see what ON brings back
+            const display = mode === 'target' ? 'target' : `${side}:${mode}`;
+            document.querySelectorAll('#live-dc-group [data-dc-display]').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.dcDisplay === display);
             });
             driverComparisonUnitsMode.value = dc.unitsMode || 'automatic';
@@ -2046,7 +2171,7 @@
                     error.textContent = overlay.error;
                     block.appendChild(error);
                 } else {
-                    block.appendChild(createCustomToggle(overlay, 'visible', 'Visible'));
+                    // Visible is the overlay's ON/OFF button on the Live page
                     for (const control of overlay.controls) {
                         if (control.type === 'toggle') block.appendChild(createCustomToggle(overlay, control.id, control.label, control.help));
                         else if (control.type === 'select') block.appendChild(createCustomSelect(overlay, control));
@@ -2057,6 +2182,13 @@
             }
             updateCustomOverlayControls();
         }
+
+        // Custom overlays' ON/OFF buttons are on the Live page
+        const originalUpdateCustom = updateCustomOverlayControls;
+        updateCustomOverlayControls = function() {
+            originalUpdateCustom();
+            renderLive();
+        };
 
         // Sync control states with the current config (manifest defaults where nothing is saved)
         function updateCustomOverlayControls() {
@@ -2100,6 +2232,24 @@
 
         document.getElementById('custom-overlays-refresh-btn').addEventListener('click', loadCustomOverlays);
         loadCustomOverlays();
+
+        // Pages: Live (visibility + quick controls) / Settings (everything else). The last one
+        // used is remembered, per device.
+        function showPage(page) {
+            if (page !== 'settings') page = 'live';
+            document.querySelectorAll('.controller-page').forEach(el => { el.hidden = el.dataset.page !== page; });
+            document.querySelectorAll('.page-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.page === page));
+            localStorage.setItem('controllerPage', page);
+        }
+        document.getElementById('page-tabs').addEventListener('click', (e) => {
+            const tab = e.target.closest('.page-tab');
+            if (!tab) return;
+            showPage(tab.dataset.page);
+            window.scrollTo(0, 0);
+        });
+        showPage(localStorage.getItem('controllerPage'));
+
+        renderLive();
 
         // Stop server button
         const stopServerBtn = document.getElementById('stop-server-btn');

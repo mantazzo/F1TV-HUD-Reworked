@@ -28,7 +28,8 @@
       "raceComparisonMode": "personalBest",
       "comparisonFullName": false,
       "hideCompound": false,
-      "showInvalidLap": true
+      "showInvalidLap": true,
+      "autoHide": true
     },
     "live-speed": {
       "visible": true,

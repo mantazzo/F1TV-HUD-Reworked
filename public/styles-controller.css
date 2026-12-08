@@ -646,3 +646,268 @@ body {
         -webkit-column-break-inside: avoid;
     }
 }
+
+/* ── Live / Settings pages ───────────────────────────────────────────────── */
+
+/* Page tabs — stick to the top so switching pages never needs a scroll */
+.page-tabs {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    margin-bottom: 16px;
+    background: rgba(22, 33, 62, 0.92);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+}
+
+.page-tab {
+    flex: 1;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #aaaaaa;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.page-tab:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.page-tab.active {
+    background: rgba(233, 69, 96, 0.15);
+    border-color: #e94560;
+    color: #ffffff;
+}
+
+.controller-page[hidden] {
+    display: none !important;
+}
+
+/* Other Overlays card: a compact visibility grid (3 per row on a phone) */
+#page-live .overlay-grid {
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+}
+
+#page-live .overlay-button {
+    padding: 10px 6px;
+    gap: 5px;
+}
+
+#page-live .overlay-button:hover {
+    transform: none;
+}
+
+#page-live .overlay-icon {
+    font-size: 24px;
+}
+
+#page-live .overlay-name {
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Lap Timer with Automatic Hiding: on, but not always on screen */
+.live-toggle.active.auto {
+    background: rgba(233, 69, 96, 0.35);
+    border-color: #e94560;
+}
+
+/* Quick-control groups / cards — as many columns as fit (1 on a phone) */
+.live-groups {
+    column-width: 340px;
+    column-gap: 16px;
+}
+
+.live-group {
+    break-inside: avoid;
+    -webkit-column-break-inside: avoid;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.live-group[hidden] {
+    display: none;
+}
+
+.live-group-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;   /* anchors a title's help card */
+    font-size: 16px;
+    font-weight: 500;
+    color: #cccccc;
+}
+
+.live-group-title:not(:last-child) {
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.live-group-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* Rows in a narrow group: label on its own line, buttons below it */
+.live-group .option-row {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+
+/* Label and its "?" on the first line, the buttons get the whole second line */
+.live-group .option-row > .select-text {
+    flex: 1;
+}
+
+.live-group .option-row > .help-btn {
+    order: 1;
+}
+
+.live-group .option-row > .mfd-button-group {
+    order: 2;
+    flex-basis: 100%;
+}
+
+.live-group .mfd-button {
+    flex: 1 1 auto;   /* wrapped rows fill the card's width */
+    padding: 9px 12px;
+    font-size: 14px;
+}
+
+/* Short button sets: one row of equal tiles */
+.live-group .mfd-button-group--row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+}
+
+.live-group .mfd-button-group--row .mfd-button {
+    padding-left: 4px;
+    padding-right: 4px;
+}
+
+/* Toggle rows sit a bit closer together in a card */
+.live-group .option-row:has(> .toggle-label) {
+    padding: 5px 0;
+}
+
+/* Small heading inside a card (e.g. Leaderboard's Player Indicators) */
+.live-subhead {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #888888;
+}
+
+/* Two-line button: name + what it shows (e.g. MFD1 / Tyre) */
+.mfd-button--sub {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.2;
+}
+
+.live-group .mfd-button--sub {
+    padding: 6px 10px;
+}
+
+.btn-sub {
+    font-size: 11px;
+    color: #999999;
+}
+
+.mfd-button.active .btn-sub {
+    color: #f0b0bc;
+}
+
+/* The card shows whether its overlay is on */
+.live-group.active {
+    background: rgba(233, 69, 96, 0.08);
+    border-color: rgba(233, 69, 96, 0.6);
+}
+
+.live-group[data-overlay]:not(.active) .live-group-title {
+    color: #888888;
+}
+
+.live-toggle {
+    margin-left: auto;
+    min-width: 70px;
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    color: #888888;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.live-toggle.active {
+    background: #e94560;
+    border-color: #e94560;
+    color: #ffffff;
+}
+
+/* Phones in landscape: Settings in two columns too (the shared CSS only does that from 900px) */
+@media (min-width: 640px) and (max-width: 899px) and (orientation: landscape) {
+    #page-settings {
+        column-count: 2;
+        column-gap: 16px;
+    }
+
+    #page-settings > .overlay-section {
+        break-inside: avoid;
+        -webkit-column-break-inside: avoid;
+    }
+}
+
+/* Short screens (phones in landscape): a slimmer header, so more controls fit */
+@media (max-height: 500px) {
+    .controller-container {
+        padding: 10px;
+    }
+
+    .controller-header {
+        flex-direction: row;
+        padding: 8px 14px;
+        margin-bottom: 10px;
+    }
+
+    .controller-header h1 {
+        font-size: 18px;
+    }
+
+    .page-tabs {
+        padding: 6px;
+        margin-bottom: 10px;
+    }
+
+    .page-tab {
+        padding: 8px;
+    }
+}
