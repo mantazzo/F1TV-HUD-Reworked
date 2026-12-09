@@ -7,8 +7,9 @@
     - Includes an automatic MPH units toggle
         - Can override it in Extended Controller to use the units you want instead
     - Includes F1TV style and Multiviewer style
-    - Added Overtake Mode (OT) display for F1 2026 cars (replaces DRS for these cars): blinking Blue Outline when Active, Filled with Blue Tint when OT is Active and using Boost
-    - Likely the first fully finished overlay
+    - Added Overtake Mode (OT) display for F1 2026 cars (replaces DRS for these cars): blinking Blue Outline when Active, Filled with Blue Tint when OT is Active and using Boost (Boost display only works for Player car, AI cars and for any car with Public Telemetry active in Multiplayer)
+    - Can choose between "Linear" Brake display (showing actual Brake level used) or have it "On/Off" (similar to real life, actual brake level is hidden that way for privacy/competitive reasons) in the Extended Controller
+    - Was the first "finished" overlay when I started this project! Still received improvements over time.
 - Lap Timer
     - Remade with some personal adjustments
     - Shows your current time (if no reference time) or delta (if there is a reference time)
@@ -17,58 +18,64 @@
         - Select between Session Best, Personal Best or Rival times for Time Trial
         - Select between Fastest Lap, Personal Best or Last Lap times for Race
     - Sector bar works and shows yellow, green and purple sectors
-    - Due for a rewrite, as I'm not fully satisfied with the current version
+    - Original plugin settings have been ported as well (showing Full Name in Comparison and hiding Tyre Compound)
+    - If the current lap is invalid, the current lap time is shown in Red and Penalty Icon is displayed as well (can be toggled off in Extended Controller)
 - Pit Timer
     - Remade in full, uses Primary Color from the game, color can be overwritten in Teams JSON
     - Only shows up when in race and only when in pitlane
     - Holds the pit stop values for 6 seconds when exiting pits, then hides
     - Can toggle between using Team Color for the Pit Stop Timer in Extended Controller
-    - Currently does not show if a penalty is being served (might change that in the future, if I find an idea how to display that)
+    - Currently does not show if a penalty is being served (hope to change that in a future update)
 - Live Speed
     - Remade in full, uses Primary Color from the game or the overwrite from JSON
     - Dynamic units change depending on whether you use KPH or MPH as primary units in the game
     - A little bit of animation, animating the "LIVE SPEED" header and the "sponsor" logo
     - Can toggle between using Team Color for the Name in the Extended Controller
     - Color changes accordingly as well for speed values - RED for speed over 200 KPH and LIME when DRS is active
+    - Overtake Mode (from F1 2026 cars) is also supported - speed values turn Blue when the car has Overtake Mode available 
 - Fastest Lap
     - Fully remade
     - Small popup showing the fastest lap set, with laptime and driver name in team color
     - Works based on the received Event packet instead of cycling through data
     - Currently works in any session (might change it later)
     - Re-trigger system added as well (hides and shows again with new value if triggered while overlay was already displayed)
+    - NOTE 2026-12: Currently partially bugged after F1 25 v1.27 update, the Event packet is not sent reliably (lacking in Multiplayer sessions, might be lacking in Offline Mode, also seems unstable in Single Player) 
 - Weather
     - Fully remade
-    - An overlay showing current weather and weather forecast for the next 5, 10, 15 and 30 minutes
-        - NEW: Forecast Display can rotate the data for suitable sessions (usually Practice and Race sessions, can be toggled on/off in the Extended Controller)
-        - NEW: Forecast Display can display data for other sessions in the Weekend Structure (can be controlled through Extended Controller)
+    - An overlay showing current weather and weather forecast for the next 5, 10, 15 and 30 minutes (or other periods)
+        - Forecast Display can rotate the data for suitable sessions (usually Practice and Race sessions, can be toggled on/off in the Extended Controller)
+        - Forecast Display can display data for other sessions in the Weekend Structure (can be controlled through Extended Controller)
     - Forecast can be toggled using the Extended Controller
     - Primary units change depending on the default temperature units set by the player
         - Units can be overwritten in Extended Controller or use Automatic from the game
     - Also includes night icons for potential use at night tracks (needs some more testing)
 - Turn Indicator
     - A very basic overlay that shows current Turn
-    - Turn data is set up by the user and uses a somewhat simple JSON system (with some examples provided)
+    - Turn data is set up by the user and uses a somewhat simple JSON system (feedback welcome)
     - Can use different data depending on game year (potential older game support in the future - low priority to add support for now)
-    - Default Data for all F1 25 tracks have been included (incl. Madrid, added via 2026 Season Pack DLC), based on official FIA track maps
+    - Default Data for all default F1 25 tracks have been included (incl. Madrid, added via 2026 Season Pack DLC), based on official FIA track maps
 - Fastest Sectors
     - Fully remade
     - Shows the current fastest sector times and driver names
     - Overlay visibility can be toggled in the Extended Controller
     - Data is cleared for every session
-    - Might need a few extra tweaks for data updates - tricky to work with Session History packet sometimes
 - Message Box (FIA Stewards)
     - Fully remade and improved
     - A popup which shows various events - Retirements, DRS switches (enabled/disabled), Penalties/Warnings, Red Flag, SC/VSC, Served Penalties
     - Uses a "FIFO" (First In, First Out) queue system so all events will be shown properly
+    - Should only show messages for events that happen during sessions (Report as a bug if it's showing before session or after session (keep in mind after session may still display queued messages))
     - FORMATION LAP box also works as intended and uses the in-game event trigger instead
-    - NEW: Added Overtake Mode Enabled/Disabled and Partial Active Aero Mode Enabled/Disabled messages (2026 regs events)
-    - NEW: Fast Mode toggle in the Extended Controller, reduces display times for the popup in half (useful for busy sessions, especially useful in Multiplayer)
+    - Added Overtake Mode Enabled/Disabled and Partial Active Aero Mode Enabled/Disabled messages (2026 regs events)
+    - Fast Mode toggle in the Extended Controller, reduces display times for the popup in half (useful for busy sessions, especially useful in Multiplayer)
+    - The "+10 seconds" display for Stop/Go time penalties can be disabled in the Extended Controller if required (will only display "PENALTY" that way)
     - Potential improvement in the future with more supported events (if there's interest) and possibly "custom" message setup
 - Mini Leaderboard
     - Remade with some adjustments
-    - Shows the Current Driver Last Name in the middle, with Driver Ahead at the top and Driver Behind at the bottom
-        - If there is no driver ahead or behind, the row will be empty instead
-        - Might change it in the future to show two places ahead (if you're last) or two places behind (if you're first), but that's some extra work
+    - Shows the Current focused Driver and two other Drivers
+        - If the focused driver is in first place, then the driver is shown in the first row, with other rows showing drivers in 2nd and 3rd
+        - If the focused driver is in last place, then the driver is shown in the last row, with the first and second row showing drivers one and two places above the focused driver
+        - In other cases, the focused driver is shown in the middle, with driver one place ahead shown in the top row and driver one place behind shown in the bottom row
+        - Only active drivers are considered for display
     - Decorations on the sides are infinitely animated
     - Also supports the Knockout Zone indicator for Qualifying (supports 2026 24 drivers grid size for Q1/SQ1)
 - Session Info
@@ -85,12 +92,11 @@
 - Pit Window
     - Fully Remade
     - Shows your current tyre compound and the current scheduled pit window (during races)
-        - The overlay only shows in race sessions; when no more pitstops are scheduled, Pit Window will be shown as "N/A"
+        - The overlay only shows in race sessions; when no more pit stops are scheduled, Pit Window will be shown as "N/A"
     - Uses current tyre compound colors for various text and decorations
-    - Blinking animation is also active for 0.8 seconds after overlay is shown
     - Has an automatic display option as well (same as in the original SimHub version)
-        - The amount of seconds to be displayed can now be adjusted in the Extended Controller
-    - Might need some extra work in the future - F2 SuperSoft was not considered currently and there's no real F2 support anyway
+        - The amount of seconds to be displayed and when to display it automatically can be adjusted in the Extended Controller
+    - F2 support should be properly working as well (with F2 SuperSoft support)
 - Car Damage
     - Fully Remade and Upgraded
     - Shows either current tyre wear or remaining tyre life (controlled through the Extended Controller)
@@ -101,9 +107,8 @@
         - Or it can show up on any damage - that will include tyre wear! (Will show up every 5% of highest worn tyre, additionally)
     - Driver Name uses textFit to fit the field and also uses Primary Color from the game (can be overwritten in JSON) or uses White color as default
     - Current Tyre Compound and Tyre Age are shown as well
-    - Additionally, the Title automatically hides after 8 seconds of showing up
     - In online, players with Restricted UDP Telemetry setting will show "NO DATA" grey overlay instead
-    - Further improvements may be done in the future (like temperatures)
+    - Temperatures can be shown instead of damage levels (can be toggled in Extended Controller, shows Tyre Carcass, Brakes and Engine temperatures, with other parts still showing damage levels)
 - Leaderboard ("Initials" version)
     - Original version, remade to the best of mine and AI abilities and extended to support up to 24 drivers
     - MFD pages are available (same as the original)
@@ -154,10 +159,10 @@
         - Non-race session always compares Best Lap Times
         - You can toggle between comparing Best Lap Time and Last Lap Time during Race sessions
         - Last Lap Time only compares the laps that both drivers have completed - for example, if Driver Ahead has started Lap 14 and Current Active Driver is yet to complete Lap 13, Comparison will display Lap 12's comparison since both drivers have completed that lap. Once Current Active Driver completes Lap 13 and starts Lap 14, the comparison will switch to displaying Lap 13's comparison
-    - New in Reworked project: Lap Time History (V4). It works only in races. This version compares up to 4 Last Lap Times with Driver Ahead or Driver Behind.
+    - New in Reworked project: Lap Time History (V4). It works only in races. This version compares and displays up to 4 Last Lap Times with Driver Ahead or Driver Behind.
         - Similar to Last Lap Time comparison, it only counts laps completed by both drivers
         - Latest lap is always on the right side
-        - Deltas are also shown to display which driver was faster
+        - Deltas are also shown to display which driver was faster on which lap
     - Leader/Target Delta was also ported back to this version (old Fastest Sector Delta)
         - Non-race only
         - Separate button in the Extended Controller, displays Best Lap Time detailed comparison between Leader (P1) and Active Driver
@@ -169,10 +174,10 @@
 ## Overlay Controllers
 
 - Original Controller
-    - Not available currently, will probably be done once I get most overlays working
+    - Not available currently, planned for 1.0 release
 - Extended Controller
     - Self-made Controller, with the primary aim of introducing more functions or controls while keeping the setup relatively easy
-    - Design probably isn't the best, but hey, it works, and it's pretty easy to expand!
+    - Design updated to use a "tabbed" logic - meaning that main display functions and some important toggles are at the front and all the smaller settings are in a different tab
     - Expanded with various functionality from F1TV plugin settings (and personal ideas)
     - Has Help buttons for every option, explaining what each option does (with some visual aids as well)
     - Also offers a simple "Shutdown" button
@@ -199,13 +204,17 @@ In no particular order:
 - Battery Level (from older version, so might need some extra work)
 - Control Dashboard (original version, likely saved for last)
 - Race Classification (probably could use data sent from the game)
+- Halo HUD (likely possible - I may have a try at it)
 
 ## Debatable
 
 - Data Channel (haven't looked much into it so far)
-- Halo HUD (likely possible, but would probably require too much time)
 
 ## Future / Low Priority Ideas
 
+- Stack "ability" for multiple overlays (Lap Timer, Pit Timer...)
+- Custom Driver Target - ability to display data for non-focused driver
+- Broadcast Dashboard (name pending) - a page for having all relevant information about the session in one convenient place, for Commentators and/or Broadcasters
 - **MCP Server** - A locally running Model Context Protocol server that exposes live telemetry state (session, drivers, lap data, etc.) as queryable tools for AI-assisted debugging. Would allow direct inspection of live data during a session without having to manually relay debug page output. Suggested approach: add lightweight HTTP endpoints to `index.js` exposing in-memory state, then build a thin `mcp-server.js` wrapping those as MCP tools, registered via `.vscode/mcp.json`. (AI-written note - *editing note*)
 - Low priority: Once completed to a satisfactory level, try to backport the overlays to older games with necessary fixes for them (F1 22-F1 23-F1-24)
+- If anyone would agree, I would love to try and port other year designs as well (2025-2026 design, for example)
