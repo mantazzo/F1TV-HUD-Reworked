@@ -7,6 +7,7 @@ const path = require('path');
 const fs = require('fs');
 const prompt = require('prompt');
 const net = require('net');
+const os = require('os');
 
 // Network access: only this PC and devices on the local network (e.g. a phone on the same
 // Wi-Fi) may use the overlays, Controller and socket.io. Anything else — a request that
@@ -30,6 +31,45 @@ function isLocalNetworkAddress(address) {
     if (net.isIPv4(address)) return LOCAL_NETWORKS.check(address, 'ipv4');
     if (net.isIPv6(address)) return LOCAL_NETWORKS.check(address.replace(/%.*$/, ''), 'ipv6'); // drop zone id (fe80::1%eth0)
     return false;
+}
+
+// Addresses other devices (a phone, tablet or second PC) can use to reach the overlays: this
+// PC's IPv4 addresses that the check above would actually let in. IPv6 is left out - those
+// URLs are awkward to type and every local device has IPv4 anyway. Real adapters (Wi-Fi,
+// Ethernet) are listed first; virtual ones (VirtualBox, Hyper-V/WSL, VPNs) last, since they
+// are rarely the one another device needs.
+const VIRTUAL_ADAPTER_PATTERN = /virtualbox|vbox|vmware|vethernet|hyper-v|wsl|docker|npcap|tailscale|zerotier|hamachi|radmin|mumu/i;
+
+function getLanAddresses() {
+    const found = [];
+    for (const [name, entries] of Object.entries(os.networkInterfaces())) {
+        for (const entry of entries || []) {
+            const isIPv4 = entry.family === 'IPv4' || entry.family === 4; // Node 18.0-18.3 reported a number
+            if (!isIPv4 || entry.internal || !isLocalNetworkAddress(entry.address)) continue;
+            found.push({ name, address: entry.address, virtual: VIRTUAL_ADAPTER_PATTERN.test(name) });
+        }
+    }
+    return found.sort((a, b) => a.virtual - b.virtual);
+}
+
+function printAccessInfo(port) {
+    const lines = [
+        `Overlays running at http://localhost:${port}/ (For example, http://localhost:${port}/speedometer)`,
+        `Controller (for various overlays) available at [http://localhost:${port}/controller/controller-extended]`,
+        ''
+    ];
+    const lan = getLanAddresses();
+    if (lan.length) {
+        lines.push('From other devices on your local network (phone, tablet, second PC), use:');
+        const urls = lan.map(a => `http://${a.address}:${port}/`);
+        const width = Math.max(...urls.map(u => u.length));
+        lan.forEach((a, i) => lines.push(`  ${urls[i].padEnd(width)}  (${a.name}${a.virtual ? ' - virtual adapter' : ''})`));
+        lines.push("  If a device can't connect, check that Windows Firewall allows this app on your current network.");
+    } else {
+        lines.push('No local network connection found - the overlays can only be opened on this PC.');
+    }
+    lines.push('', '**Reminder** - you can press Ctrl+C to stop the system manually.');
+    console.log(lines.join('\n'));
 }
 
 // Logged once per address, not every request — a page load alone is dozens of requests
@@ -806,7 +846,7 @@ function startServer(portNumber, forwardAddresses) {
     if (defaultOverlay) app.get('/', (req, res) => res.redirect(`/${defaultOverlay}`));
 
     if (liteManifest) console.log(`${liteManifest.name} — included overlays: ${servedOverlays.join(', ') || 'none'}. Full version: ${liteManifest.fullVersionUrl}`);
-    server.listen(3000, () => console.log('Overlays running at http://localhost:3000/ (For example, http://localhost:3000/speedometer) \nController (for various overlays) available at [http://localhost:3000/controller/controller-extended] \n\n**Reminder** - you can press Ctrl+C to stop the system manually.'));
+    server.listen(3000, () => printAccessInfo(3000));
 }
 
 // ── Startup prompt chain ──────────────────────────────────────────────────────
