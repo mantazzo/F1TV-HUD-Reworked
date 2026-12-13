@@ -8,82 +8,60 @@ on:
       - 'package.json'
   workflow_dispatch: {}
 
+# Two pushes in quick succession queue up instead of racing each other to the same tag
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# Read-only by default; only the job that publishes gets write access
+permissions:
+  contents: read
+
 jobs:
-  create-release:
+  # Cheap Linux check first, so the Windows build only starts when there's a new version
+  # (package.json also changes on dependency updates, which shouldn't produce a release).
+  check-version:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     outputs:
       version: ${{ steps.package_version.outputs.version }}
-      tag_created: ${{ steps.check_tag.outputs.exists == 'false' }}
+      is_new: ${{ steps.check_tag.outputs.exists == 'false' }}
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      
+
       - name: Extract version from package.json
         id: package_version
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "Detected version: v$VERSION"
-      
+
+      # Asks GitHub directly, so no full-history checkout is needed
       - name: Check if tag already exists
         id: check_tag
         run: |
-          if git rev-parse "v${{ steps.package_version.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> $GITHUB_OUTPUT
-            echo "Tag v${{ steps.package_version.outputs.version }} already exists"
+          TAG="v${{ steps.package_version.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG already exists - nothing to release"
           else
-            echo "exists=false" >> $GITHUB_OUTPUT
-            echo "Tag v${{ steps.package_version.outputs.version }} does not exist"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "Tag $TAG does not exist - building a release"
           fi
-      
-      - name: Create tag
-        if: steps.check_tag.outputs.exists == 'false'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "v${{ steps.package_version.outputs.version }}" -m "Release v${{ steps.package_version.outputs.version }}"
-          git push origin "v${{ steps.package_version.outputs.version }}"
-      
-      - name: Create GitHub Release
-        if: steps.check_tag.outputs.exists == 'false'
-        uses: softprops/action-gh-release@v3
-        with:
-          tag_name: v${{ steps.package_version.outputs.version }}
-          name: Release v${{ steps.package_version.outputs.version }}
-          body: |
-            ## F1TV HUD Reworked v${{ steps.package_version.outputs.version }}
 
-            Automatic release created from package.json version update.
-
-            ### Download
-            Download the source code (zip or tar.gz) below to get this version.
-
-            ### Installation
-            1. Extract the archive
-            2. Run `npm install` to install dependencies
-            3. Run `npm start` to start the server
-
-            ### Desktop Mode (optional)
-            Want the overlays as windows on screen while you play, instead of only through OBS?
-            Grab `F1TVHUDReworked_DesktopMode.exe` below — no installation needed, just run it
-            alongside the server. See the README for details.
-
-            See [README.md](https://github.com/mantazzo/F1TV-HUD-Reworked#readme) for full documentation.
-          draft: false
-          prerelease: false
-          generate_release_notes: true
-
-  build-desktop-mode:
-    needs: create-release
-    if: needs.create-release.outputs.tag_created == 'true'
+  # Builds everything first, and only then creates the tag and the release with all files
+  # attached. A failed build leaves no tag or half-finished release behind, so after fixing
+  # it, simply re-run the workflow.
+  release:
+    needs: check-version
+    if: needs.check-version.outputs.is_new == 'true'
     runs-on: windows-latest
+    timeout-minutes: 45
     permissions:
       contents: write
+    env:
+      VERSION: ${{ needs.check-version.outputs.version }}
 
     steps:
       - name: Checkout code
@@ -93,6 +71,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
 
       - name: Setup Rust
         uses: dtolnay/rust-toolchain@stable
@@ -108,8 +87,40 @@ jobs:
       - name: Build Desktop Mode (portable exe)
         run: npm run tauri build
 
-      - name: Attach portable exe to release
+      # Uses the exe built above, same as building it locally (see RELEASING.md)
+      - name: Build Lite package
+        run: npm run build:lite
+
+      - name: Create tag and GitHub Release
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ needs.create-release.outputs.version }}
-          files: src-tauri/target/release/F1TVHUDReworked_DesktopMode.exe
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Release v${{ env.VERSION }}
+          fail_on_unmatched_files: true
+          files: |
+            src-tauri/target/release/F1TVHUDReworked_DesktopMode.exe
+            dist/F1TV-HUD-Reworked-Lite-v${{ env.VERSION }}.zip
+          body: |
+            ## F1TV HUD Reworked v${{ env.VERSION }}
+
+            Automatic release created from package.json version update.
+
+            ### Download
+            - **Full version:** the source code (zip or tar.gz) below.
+            - **Lite version:** `F1TV-HUD-Reworked-Lite-v${{ env.VERSION }}.zip`, a smaller package with just the core overlays (Leaderboard, Lap Timer, Speedometer, Driver Comparison). Desktop Mode is included.
+            - **Desktop Mode (optional):** `F1TVHUDReworked_DesktopMode.exe`.
+
+            ### Installation
+            1. Extract the archive
+            2. Either run `install.bat`, then `run.bat` (no Node.js installation needed), or, if you have Node.js, run `npm install`, then `npm start`
+
+            ### Desktop Mode (optional)
+            Want the overlays as windows on screen while you play, instead of only through OBS?
+            Grab `F1TVHUDReworked_DesktopMode.exe` below. No installation needed, just run it
+            alongside the server. See the README for details.
+
+            See [README.md](https://github.com/mantazzo/F1TV-HUD-Reworked#readme) for full documentation.
+          draft: false
+          prerelease: false
+          generate_release_notes: true
