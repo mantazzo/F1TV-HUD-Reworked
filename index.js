@@ -38,7 +38,22 @@ function isLocalNetworkAddress(address) {
 // URLs are awkward to type and every local device has IPv4 anyway. Real adapters (Wi-Fi,
 // Ethernet) are listed first; virtual ones (VirtualBox, Hyper-V/WSL, VPNs) last, since they
 // are rarely the one another device needs.
+// A virtual adapter is recognised by its name or, since Windows lets adapters be renamed
+// (VirtualBox's often shows up as just "Ethernet 3"), by the start of its MAC address, which
+// each virtualization tool sets to its own fixed prefix.
 const VIRTUAL_ADAPTER_PATTERN = /virtualbox|vbox|vmware|vethernet|hyper-v|wsl|docker|npcap|tailscale|zerotier|hamachi|radmin|mumu/i;
+const VIRTUAL_MAC_PREFIXES = [
+    '0a:00:27', '08:00:27',                         // VirtualBox (host-only adapter, VM network cards) - also used by MuMu
+    '00:15:5d',                                     // Hyper-V, including WSL and Docker Desktop
+    '00:50:56', '00:0c:29', '00:05:69', '00:1c:14', // VMware
+    '00:1c:42'                                      // Parallels
+];
+
+function isVirtualAdapter(name, mac) {
+    if (VIRTUAL_ADAPTER_PATTERN.test(name)) return true;
+    const lowerMac = (mac || '').toLowerCase();
+    return VIRTUAL_MAC_PREFIXES.some(prefix => lowerMac.startsWith(prefix));
+}
 
 function getLanAddresses() {
     const found = [];
@@ -46,7 +61,7 @@ function getLanAddresses() {
         for (const entry of entries || []) {
             const isIPv4 = entry.family === 'IPv4' || entry.family === 4; // Node 18.0-18.3 reported a number
             if (!isIPv4 || entry.internal || !isLocalNetworkAddress(entry.address)) continue;
-            found.push({ name, address: entry.address, virtual: VIRTUAL_ADAPTER_PATTERN.test(name) });
+            found.push({ name, address: entry.address, virtual: isVirtualAdapter(name, entry.mac) });
         }
     }
     return found.sort((a, b) => a.virtual - b.virtual);
